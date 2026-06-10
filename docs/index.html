@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Healthcare News</title>
+  <meta name="description" content="Daily healthcare administration news digest">
+  <meta name="theme-color" content="#0f6e63">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- iOS "Add to Home Screen" support -->
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Healthcare News">
+</head>
+<body>
+  <header class="masthead">
+    <h1>Healthcare News</h1>
+    <p id="updated" class="updated">Loading&hellip;</p>
+  </header>
+
+  <main id="app" aria-live="polite">
+    <p class="status" id="status">Loading today's digest&hellip;</p>
+  </main>
+
+  <footer class="footer">
+    <p id="source-note"></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

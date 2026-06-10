@@ -1,0 +1,8 @@
+# Pipeline dependencies — all free/open-source, pure cross-platform (Windows/macOS/Linux)
+feedparser>=6.0       # RSS/Atom parsing, tolerant of malformed feeds
+httpx[http2]>=0.27    # HTTP client for feeds, APIs, and LLM calls (h2: some
+                      # gov sites reject HTTP/1.1 clients as bots)
+trafilatura>=1.8      # clean article-text extraction from HTML
+PyYAML>=6.0           # config file
+python-dotenv>=1.0    # loads .env locally (GitHub Actions uses repo secrets instead)
+tzdata>=2024.1        # IANA timezone data for zoneinfo on Windows

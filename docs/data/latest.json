@@ -1,0 +1,575 @@
+{
+ "generated_at": "2026-06-10T22:46:24.555191+00:00",
+ "article_count": 35,
+ "categories": [
+  {
+   "name": "Healthcare Administration",
+   "articles": [
+    {
+     "source": "Becker's Hospital Review",
+     "url": "https://www.beckershospitalreview.com/workforce/a-new-player-enters-the-clinician-turf-war/",
+     "title": "A new player enters the clinician turf war",
+     "published": "2026-06-10T22:39:57+00:00",
+     "category": "Healthcare Administration",
+     "score": 9,
+     "headline": "A new player enters the clinician turf war",
+     "takeaways": [
+      "Clinical workforce debates have long centered on a core question: Who should provide care, at what level of independence and with accountability to whom?",
+      "Physicians and advanced practice providers have spent years negotiating those lines through scope-of-practice legislation, title disputes and collective bargaining.",
+      "Now, AI is adding new tensions to those debates — and it […] The post A new player enters the clinician turf war appeared first on Becker's Hospital Review | Healthcare News & Analysis ."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Becker's Hospital Review",
+     "url": "https://www.beckershospitalreview.com/care-coordination/measles-ed-surges-unpaid-bills-hospitals-brace-for-world-cup-7-notes/",
+     "title": "Measles, ED surges, unpaid bills: Hospitals brace for World Cup — 7 notes",
+     "published": "2026-06-10T22:35:34+00:00",
+     "category": "Healthcare Administration",
+     "score": 10,
+     "headline": "Measles, ED surges, unpaid bills: Hospitals brace for World Cup — 7 notes",
+     "takeaways": [
+      "Hospitals and health systems across 11 U.S.",
+      "host cities have spent months preparing for the 2026 FIFA World Cup, which kicks off June 11.",
+      "The tournament, slated to be the largest in history, is expected to bring millions of international visitors to North America for 104 matches across the U.S., Canada and Mexico."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Becker's Hospital Review",
+     "url": "https://www.beckershospitalreview.com/healthcare-information-technology/ehrs/oracle-health-targets-double-digit-growth-with-new-ai-ehr/",
+     "title": "Oracle Health targets double-digit growth with new AI EHR",
+     "published": "2026-06-10T22:05:50+00:00",
+     "category": "Healthcare Administration",
+     "score": 13,
+     "headline": "Oracle Health targets double-digit growth with new AI EHR",
+     "takeaways": [
+      "Oracle said June 10 it expects its Oracle Health business to reach double-digit revenue growth in fiscal 2027, driven by a new AI-powered overhaul of the Cerner EHR.",
+      "The projection came as Oracle reported record fourth-quarter and full-year fiscal 2026 results.",
+      "Total revenues for the fiscal year reached $67.4 billion, up 17% year over year."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Becker's Hospital Review",
+     "url": "https://www.beckershospitalreview.com/hospital-executive-moves/arkansas-health-system-cio-to-take-on-hospital-administrator-duties/",
+     "title": "Arkansas health system CIO to take on hospital administrator duties",
+     "published": "2026-06-10T21:56:38+00:00",
+     "category": "Healthcare Administration",
+     "score": 10,
+     "headline": "Arkansas health system CIO to take on hospital administrator duties",
+     "takeaways": [
+      "James Reed, CIO of Conway (Ark.) Regional Health System, has been named site administrator of its Dardanelle (Ark.) Regional Medical Center.",
+      "Mr.",
+      "Reed, who has nearly 30 years of healthcare experience, will continue to serve as CIO as he takes on the new role."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Becker's Hospital Review",
+     "url": "https://www.beckershospitalreview.com/hospital-executive-moves/atlanticare-promotes-cio/",
+     "title": "AtlantiCare promotes CIO",
+     "published": "2026-06-10T21:33:41+00:00",
+     "category": "Healthcare Administration",
+     "score": 7,
+     "headline": "AtlantiCare promotes CIO",
+     "takeaways": [
+      "Jordan Ruch has been promoted to executive vice president and chief information and digital officer at Atlantic City, N.J.-based AtlantiCare.",
+      "Mr.",
+      "Ruch previously served as CIO of the two-hospital system."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "KFF",
+     "url": "https://www.kff.org/covid-19/global-covid-19-tracker/",
+     "title": "Global COVID-19 Tracker",
+     "published": "2026-06-10T17:06:33+00:00",
+     "category": "Healthcare Administration",
+     "score": 8,
+     "headline": "Global COVID-19 Tracker",
+     "takeaways": [
+      "This tracker provides data on global COVID-19 cases and deaths by country, region, and income-level.",
+      "Additionally, the tracker reports current closure, economic, and health system policy responses to the COVID-19 pandemic globally.",
+      "This tracker will be updated as new data are available."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Healthcare Dive",
+     "url": "https://www.healthcaredive.com/news/house-appropriations-committee-votes-block-ai-prior-authorization-pilot-wiser/822498/",
+     "title": "House committee takes step toward blocking Medicare AI prior authorization pilot",
+     "published": "2026-06-10T15:00:18+00:00",
+     "category": "Healthcare Administration",
+     "score": 7,
+     "headline": "House committee takes step toward blocking Medicare AI prior authorization pilot",
+     "takeaways": [
+      "It’s another sign of lawmakers’ concern about the pilot, which has been lambasted for delaying care to seniors."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "GAO Reports",
+     "url": "https://www.gao.gov/products/gao-26-109213",
+     "title": "Veterans Health Care: Scheduling Systems and Related Challenges",
+     "published": "2026-06-10T14:50:51+00:00",
+     "category": "Healthcare Administration",
+     "score": 6,
+     "headline": "Veterans Health Care: Scheduling Systems and Related Challenges",
+     "takeaways": [
+      "What GAO Found The Department of Veterans Affairs (VA) uses dozens of systems to schedule appointments, manage referrals, and monitor wait times for veterans.",
+      "The department is also in the process of replacing its primary health information system—the Veterans Health Information Systems and Technology Architecture (VistA)—by deploying a new electronic health record system with Oracle Health.",
+      "However, the rollout of the new system has been delayed due to technical and performance issues."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "GAO Reports",
+     "url": "https://www.gao.gov/products/gao-26-108997",
+     "title": "Priority Open Recommendations: Department of Health and Human Services",
+     "published": "2026-06-10T13:12:55+00:00",
+     "category": "Healthcare Administration",
+     "score": 15,
+     "headline": "Priority Open Recommendations: Department of Health and Human Services",
+     "takeaways": [
+      "What GAO Found In May 2025, GAO identified 35 priority recommendations for the Department of Health and Human Services (HHS).",
+      "Since then, HHS has implemented four of those recommendations.",
+      "In May 2026, GAO identified an additional seven priority recommendations, bringing the total to 38."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "CMS Newsroom",
+     "url": "https://www.cms.gov/newsroom/fact-sheets/medicaid-community-engagement-requirement-certain-individuals-interim-final-rule-comment-period-cms",
+     "title": "Medicaid Community Engagement Requirement for Certain Individuals Interim Final Rule with Comment Period (CMS-2454-IFC)",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 18,
+     "headline": "Medicaid Community Engagement Requirement for Certain Individuals Interim Final Rule with Comment Period (CMS-2454-IFC)",
+     "takeaways": [
+      "Medicaid Community Engagement Requirement for Certain Individuals Interim Final Rule with Comment Period (CMS-2454-IFC) As required by law, on June 1, 2026, the Centers for Medicare & Medicaid Services (CMS) issued an interim final rule implementing a new statutory requirement for certain adults in Medicaid to meet an 80 hours per month work requirement (sometimes referred to as Medicaid community engagement) as a condition of eligibility.",
+      "States must generally implement this requirement no later than January 1, 2027 .",
+      "This fact sheet discusses the provisions of the Interim Final Rule with Comment Period."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "CMS Newsroom",
+     "url": "https://www.cms.gov/newsroom/fact-sheets/hhs-notice-benefit-payment-parameters-2027-final-rule",
+     "title": "HHS Notice of Benefit and Payment Parameters for 2027 Final Rule",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 18,
+     "headline": "HHS Notice of Benefit and Payment Parameters for 2027 Final Rule",
+     "takeaways": [
+      "HHS Notice of Benefit and Payment Parameters for 2027 Final Rule Introduction Today, the U.S.",
+      "Department of Health and Human Services (HHS), through the Centers for Medicare & Medicaid Services (CMS), issued the “HHS Notice of Benefit and Payment Parameters for 2027; Basic Health Program” final rule (the 2027 Payment Notice final rule) that sets standards for the Health Insurance Exchanges, as well as for health insurance issuers, and agents, brokers, and web-brokers who connect millions of consumers to Affordable Care Act (ACA) coverage."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "CMS Newsroom",
+     "url": "https://www.cms.gov/newsroom/press-releases/cms-launches-nationwide-framework-implement-medicaid-work-requirements",
+     "title": "CMS Launches Nationwide Framework to Implement Medicaid Work Requirements",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 16,
+     "headline": "CMS Launches Nationwide Framework to Implement Medicaid Work Requirements",
+     "takeaways": [
+      "CMS Launches Nationwide Framework to Implement Medicaid Work Requirements The Centers for Medicare & Medicaid Services (CMS) released an Interim Final Rule with Comment (IFC) requiring that certain adult Medicaid applicants and enrollees must, as a condition of Medicaid eligibility, meet an 80 hours per month work requirement, through employment, education, work programs, or community service.",
+      "The rule establishes a nationwide operational framework designed to promote economic stability, self-sufficiency, and independence."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "CMS Newsroom",
+     "url": "https://www.cms.gov/newsroom/fact-sheets/medicaid-managed-care-state-directed-payments-medicaid-fee-service-targeted-medicaid-practitioner",
+     "title": "Medicaid Managed Care State Directed Payments and Medicaid Fee-For-Service Targeted Medicaid Practitioner Payments Proposed Rule (CMS-2449-P)",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 16,
+     "headline": "Medicaid Managed Care State Directed Payments and Medicaid Fee-For-Service Targeted Medicaid Practitioner Payments Proposed Rule (CMS-2449-P)",
+     "takeaways": [
+      "Medicaid Managed Care State Directed Payments and Medicaid Fee-For-Service Targeted Medicaid Practitioner Payments Proposed Rule (CMS-2449-P)"
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "CMS Newsroom",
+     "url": "https://www.cms.gov/newsroom/press-releases/cms-announces-aggressive-nationwide-crackdown-fraud-six-month-hospice-home-health-agency-enrollment",
+     "title": "CMS Announces Aggressive Nationwide Crackdown on Fraud with Six-Month Hospice and Home Health Agency Enrollment Moratoria",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 16,
+     "headline": "CMS Announces Aggressive Nationwide Crackdown on Fraud with Six-Month Hospice and Home Health Agency Enrollment Moratoria",
+     "takeaways": [
+      "CMS Announces Aggressive Nationwide Crackdown on Fraud with Six-Month Hospice and Home Health Agency Enrollment Moratoria Action Builds on Administration’s Whole-of-Government Effort to Crush Fraud and Protect Medicare"
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "PubMed",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/42260887/",
+     "title": "Medicine: Utilization and determinants of rehabilitation in patients receiving extracorporeal membrane oxygenation in South Korea (2014-2018): A study based on Health Insurance Review and Assessment (HIRA) data.",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 14,
+     "headline": "Medicine: Utilization and determinants of rehabilitation in patients receiving extracorporeal membrane oxygenation in South Korea (2014-2018): A study based on Health Insurance Review and Assessment (HIRA) data.",
+     "takeaways": [
+      "Although the use of extracorporeal membrane oxygenation (ECMO) is increasing globally, survivors often face long-term physical and functional impairments.",
+      "While recent clinical shifts toward \"awake ECMO\" highlight the importance of early rehabilitation, there is a significant gap between clinical evidence and real-world practice.",
+      "This study used nationwide data to investigate the rates of rehabilitation utilization among ECMO patients in South Korea and identify the clinical and regional factors influencing access to rehabilitation."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "PubMed",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/42260038/",
+     "title": "International journal of gynaecology and obstetrics: the official organ of the International Federation of Gynaecology and Obstetrics: Igniting the spark in six countries to transform the trajectory of postpartum hemorrhage across the globe: An overview of the AMPLI-PPHI project.",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 12,
+     "headline": "International journal of gynaecology and obstetrics: the official organ of the International Federation of Gynaecology and Obstetrics: Igniting the spark in six countries to transform the trajectory of postpartum hemorrhage across the globe: An overview of the AMPLI-PPHI project.",
+     "takeaways": [
+      "Postpartum hemorrhage (PPH) remains the leading cause of maternal mortality worldwide, disproportionately affecting women in low- and middle-income countries.",
+      "Despite updated WHO recommendations and the availability of newer technologies-including heat-stable carbetocin, tranexamic acid as part of a clinical care bundle, misoprostol, and calibrated drapes-adoption and scale-up remain limited due to persistent supply and demand-side barriers.",
+      "This article provides an overview of the Accelerating Measurable Progress and Leveraging Investments for Postpartum Hemorrhage Impact (AMPLI-PPHI) project."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Fierce Healthcare",
+     "url": "https://www.fiercehealthcare.com/regulatory/house-appropriations-committee-takes-aim-cms-wiser-pilot",
+     "title": "House Appropriations Committee takes aim at CMS' WISeR pilot",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 10,
+     "headline": "House Appropriations Committee takes aim at CMS' WISeR pilot",
+     "takeaways": [
+      "A key legislative panel voted Tuesday to bar the Centers for Medicare & Medicaid Services from spending funds on a controversial prior authorization pilot."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Fierce Healthcare",
+     "url": "https://www.fiercehealthcare.com/regulatory/senate-help-committee-seeks-info-nyc-health-hospitals-cybersecurity-breach",
+     "title": "Senate HELP committee chairman seeks info on NYC Health + Hospital data breach",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 10,
+     "headline": "Senate HELP committee chairman seeks info on NYC Health + Hospital data breach",
+     "takeaways": [
+      "An unauthorized user accessed certain systems between late November and mid-February, the health system said in a March 24 notice."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "PubMed",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/42261242/",
+     "title": "Liver international : official journal of the International Association for the Study of the Liver: Direct Acting Antivirals Before Surgical Resection of HCV Related HCC: Impact on Tumour Pathology and Outcomes.",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 7,
+     "headline": "Liver international : official journal of the International Association for the Study of the Liver: Direct Acting Antivirals Before Surgical Resection of HCV Related HCC: Impact on Tumour Pathology and Outcomes.",
+     "takeaways": [
+      "The impact of direct-acting antivirals (DAA) on the pathological characteristics and postoperative outcome of HCV-related hepatocellular carcinoma (HCC) in patients undergoing liver resection (LR) remains uncertain.",
+      "We assessed aggressive tumour pathology (composite outcome comprising vascular invasion, poor grading or satellitosis), severe postoperative complications (Clavien-Dindo grade > 2), recurrence-free survival (RFS), and overall survival (OS) in patients with HCC treated with or without DAA before LR.",
+      "Among 651 consecutive patients with HCV-related HCC who underwent LR in 17 Italian centres (2014-2016), we included 447 patients with concordant HCV-RNA status: 107 DAA-treated patients who were HCV-RNA-negative at resection (DAA-pre) and 340 HCV-RNA-positive patients without pre-resection DAA (No-DAA)."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "PubMed",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/42260872/",
+     "title": "Medicine: Clinical efficacy of acupuncture in the treatment of sciatica during the remission phase of lumbar disc herniation: A secondary analysis of a randomized controlled trial.",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 7,
+     "headline": "Medicine: Clinical efficacy of acupuncture in the treatment of sciatica during the remission phase of lumbar disc herniation: A secondary analysis of a randomized controlled trial.",
+     "takeaways": [
+      "Sciatica caused by lumbar disc herniation (LDH) may persist during the remission phase and negatively affect patients' quality of life.",
+      "Although acupuncture is widely used for LDH, evidence regarding its efficacy specifically in remission-phase sciatica remains limited.",
+      "This prespecified subgroup analysis aimed to compare the efficacy and safety of acupuncture versus traction in participants with remission-phase LDH-induced sciatica."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Fierce Healthcare",
+     "url": "https://www.fiercehealthcare.com/regulatory/trustees-expect-medicare-trust-funds-reserves-run-out-2033",
+     "title": "Trustees expect Medicare Trust Fund's reserves to run out in 2033",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 7,
+     "headline": "Trustees expect Medicare Trust Fund's reserves to run out in 2033",
+     "takeaways": [
+      "A new report suggests that the Medicare Trust Fund's reserves will run dry in 2033, leaving the program unable to pay for all scheduled benefits."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Fierce Healthcare",
+     "url": "https://www.fiercehealthcare.com/payers/alignment-health-ceo-very-confident-q2-guidance-insurer-eyes-market-expansion",
+     "title": "Alignment Health CEO 'very confident' in Q2 guidance as insurer eyes market expansion",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 7,
+     "headline": "Alignment Health CEO 'very confident' in Q2 guidance as insurer eyes market expansion",
+     "takeaways": [
+      "Alignment Health CEO John Kao reiterated Tuesday that the company's strong revenue and membership growth in the first quarter would continue in Q2 despite the Medicare Advantage headwinds confronting many other insurers."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Fierce Healthcare",
+     "url": "https://www.fiercehealthcare.com/providers/hundreds-hospitals-warned-over-price-transparency-failings-ap-reports",
+     "title": "Hundreds of hospitals warned over price transparency failings, AP reports",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 7,
+     "headline": "Hundreds of hospitals warned over price transparency failings, AP reports",
+     "takeaways": [
+      "At least 519 hospitals nationwide have received a warning notice or Corrective Action Plan request due to price transparency deficiencies since April, according to a \"senior administration official\" cited by the AP."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Fierce Healthcare",
+     "url": "https://www.fiercehealthcare.com/ai-and-machine-learning/cvs-launched-ai-learning-academy-its-workforce-heres-why",
+     "title": "CVS launched an AI Learning Academy for its workforce. Here's why",
+     "published": null,
+     "category": "Healthcare Administration",
+     "score": 7,
+     "headline": "CVS launched an AI Learning Academy for its workforce. Here's why",
+     "takeaways": [
+      "Embracing AI requires a workforce that's ready for the revolution, and it's with that backdrop that CVS has rolled out its internal AI Learning Academy"
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    }
+   ]
+  },
+  {
+   "name": "Policy & Regulation",
+   "articles": [
+    {
+     "source": "KFF",
+     "url": "https://www.kff.org/global-health-policy/house-appropriations-committee-releases-fy-2027-labor-health-and-human-services-education-and-related-agencies-labor-hhs-appropriations-bill-accompanying-report/",
+     "title": "House Appropriations Committee Releases FY 2027 Labor, Health and Human Services, Education, and Related Agencies (Labor HHS) Appropriations Bill & Accompanying Report",
+     "published": "2026-06-10T19:13:49+00:00",
+     "category": "Policy & Regulation",
+     "score": 6,
+     "headline": "House Appropriations Committee Releases FY 2027 Labor, Health and Human Services, Education, and Related Agencies (Labor HHS) Appropriations Bill & Accompanying Report",
+     "takeaways": [
+      "This budget summary provides an analysis of global health funding amounts provided in the FY 2027 House Labor, Health and Human Services, Education, and Related Agencies (Labor HHS) appropriations bill and accompanying report."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "Federal Register",
+     "url": "https://www.federalregister.gov/documents/2026/06/10/2026-11589/medical-devices-ear-nose-and-throat-devices-classification-of-the-combined-acoustic-and-electrical",
+     "title": "[Final rule] Medical Devices; Ear, Nose, and Throat Devices; Classification of the Combined Acoustic and Electrical External Stimulation Device for the Relief of Tinnitus",
+     "published": "2026-06-10T12:00:00+00:00",
+     "category": "Policy & Regulation",
+     "score": 9,
+     "headline": "[Final rule] Medical Devices; Ear, Nose, and Throat Devices; Classification of the Combined Acoustic and Electrical External Stimulation Device for the Relief of Tinnitus",
+     "takeaways": [
+      "The Food and Drug Administration (FDA) is classifying the combined acoustic and electrical external stimulation device for the relief of tinnitus into class II (special controls).",
+      "The special controls that apply to the device type are identified in this order and will be part of the codified language for classification of the combined acoustic and electrical external stimulation device for the relief of tinnitus.",
+      "We are taking this action because we have determined that classifying the device into class II will provide a reasonable assurance of safety and effectiveness of the device."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "HHS News",
+     "url": "https://www.hhs.gov/press-room/hhs-announces-federal-elder-justice-action-plan-and-ejcc-never-ever-campaign.html",
+     "title": "HHS Announces Federal Elder Justice Action Plan and the EJCC's “Never EVER” Campaign to Protect Older Americans",
+     "published": "2026-06-09T19:30:00+00:00",
+     "category": "Policy & Regulation",
+     "score": 7,
+     "headline": "HHS Announces Federal Elder Justice Action Plan and the EJCC's “Never EVER” Campaign to Protect Older Americans",
+     "takeaways": [
+      "HHS, through EJCC, announced the Federal Elder Justice Action Plan to protect older Americans’ rights, strengthen accountability, and make help easier to find."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "KFF",
+     "url": "https://www.kff.org/womens-health-policy/womens-health-insurance-coverage/",
+     "title": "Women’s Health Insurance Coverage",
+     "published": "2026-06-09T18:30:00+00:00",
+     "category": "Policy & Regulation",
+     "score": 11,
+     "headline": "Women’s Health Insurance Coverage",
+     "takeaways": [
+      "This fact sheet reviews major sources of coverage for women residing in the U.S.",
+      "in 2024, discusses the impact of the ACA on women’s coverage, and the coverage challenges that many women continue to face."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "CMS Newsroom",
+     "url": "https://www.cms.gov/newsroom/press-releases/federal-rule-takes-aim-health-care-bureaucracy-reducing-dispute-fees-boosting-transparency",
+     "title": "Federal Rule Takes Aim at Health Care Bureaucracy, Reducing Dispute Fees, and Boosting Transparency",
+     "published": null,
+     "category": "Policy & Regulation",
+     "score": 12,
+     "headline": "Federal Rule Takes Aim at Health Care Bureaucracy, Reducing Dispute Fees, and Boosting Transparency",
+     "takeaways": [
+      "Federal Rule Takes Aim at Health Care Bureaucracy, Reducing Dispute Fees, and Boosting Transparency Major reforms were finalized today to strengthen the No Surprises Act by making the Federal Independent Dispute Resolution (IDR) process more efficient and transparent, while also saving money for millions of Americans.",
+      "The final rule improves the process used to resolve out-of-network payment disputes between providers and payers—cutting administrative costs and improving how disputes are handled."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    }
+   ]
+  },
+  {
+   "name": "Public Health",
+   "articles": [
+    {
+     "source": "STAT News",
+     "url": "https://www.statnews.com/2026/06/10/acog-obgyn-vaccine-recommendations-pregnancy/?utm_campaign=rss",
+     "title": "OB-GYN association, deviating from CDC guidance, issues its own vaccine recommendations",
+     "published": "2026-06-10T14:44:46+00:00",
+     "category": "Public Health",
+     "score": 4,
+     "headline": "OB-GYN association, deviating from CDC guidance, issues its own vaccine recommendations",
+     "takeaways": [
+      "The American College of Obstetricians and Gynecologists has released a recommended vaccine schedule during pregnancy, one that diverges from CDC guidance."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "KFF Health News",
+     "url": "https://kffhealthnews.org/public-health/utah-measles-outbreak-vaccines-preventable-diseases-doctors-strained-new-normal/",
+     "title": "Anguished Parents. Doctors in Tears. Utah’s Long Measles Outbreak Takes a Toll.",
+     "published": "2026-06-10T09:00:00+00:00",
+     "category": "Public Health",
+     "score": 4,
+     "headline": "Anguished Parents. Doctors in Tears. Utah’s Long Measles Outbreak Takes a Toll.",
+     "takeaways": [
+      "Measles has been spreading in Utah for nearly a year, straining hospitals, schools, and parents.",
+      "The state’s outbreak provides a glimpse into a new era in America’s health, in which vaccine-preventable diseases become common again."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "NIH News Releases",
+     "url": "https://www.nih.gov/news-events/news-releases/nih-funded-study-maps-human-pancreatic-islet-cells-offering-new-clues-diabetes-risk",
+     "title": "NIH-funded study maps human pancreatic islet cells, offering new clues to diabetes risk",
+     "published": null,
+     "category": "Public Health",
+     "score": 4,
+     "headline": "NIH-funded study maps human pancreatic islet cells, offering new clues to diabetes risk",
+     "takeaways": [
+      "Comprehensive characterization of islet cells facilitated by national organ donation program."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    }
+   ]
+  },
+  {
+   "name": "Research",
+   "articles": [
+    {
+     "source": "NIH News Releases",
+     "url": "https://www.nih.gov/news-events/news-releases/nih-research-clears-way-study-experimental-treatment-opioid-use-disorder",
+     "title": "NIH research clears way for study of experimental treatment for opioid use disorder",
+     "published": null,
+     "category": "Research",
+     "score": 5,
+     "headline": "NIH research clears way for study of experimental treatment for opioid use disorder",
+     "takeaways": [
+      "IND in effect for human safety study of mitragynine, a kratom isolate."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "NIH News Releases",
+     "url": "https://www.nih.gov/news-events/news-releases/researchers-trigger-sleeps-restorative-effect-parts-awake-brain",
+     "title": "Researchers trigger sleep’s restorative effect in parts of the awake brain",
+     "published": null,
+     "category": "Research",
+     "score": 4,
+     "headline": "Researchers trigger sleep’s restorative effect in parts of the awake brain",
+     "takeaways": [
+      "NIH-funded study in animals offers new details about how the brain resets during sleep."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    },
+    {
+     "source": "NIH News Releases",
+     "url": "https://www.nih.gov/news-events/news-releases/researchers-identify-first-suite-human-antibodies-against-measles-virus",
+     "title": "Researchers identify first suite of human antibodies against measles virus",
+     "published": null,
+     "category": "Research",
+     "score": 4,
+     "headline": "Researchers identify first suite of human antibodies against measles virus",
+     "takeaways": [
+      "NIH-funded study lays foundation for antibody-based measles treatment."
+     ],
+     "why_it_matters": "",
+     "related_links": []
+    }
+   ]
+  }
+ ],
+ "stats": {
+  "sources_ok": [
+   "CMS Newsroom",
+   "HHS News",
+   "CDC Newsroom",
+   "FDA Press Announcements",
+   "NIH News Releases",
+   "ONC Health IT Buzz",
+   "Federal Register",
+   "MedPAC",
+   "GAO Reports",
+   "KFF",
+   "PubMed",
+   "JAMA",
+   "JAMA Health Forum",
+   "NEJM",
+   "Health Affairs",
+   "STAT News",
+   "KFF Health News",
+   "Becker's Hospital Review",
+   "Healthcare Dive",
+   "Fierce Healthcare",
+   "Mayo Clinic News Network"
+  ],
+  "sources_failed": []
+ }
+}

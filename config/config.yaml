@@ -1,0 +1,349 @@
+# ============================================================================
+# Healthcare News — master configuration
+#
+# This is the ONE file that controls: run time, LLM mode/model, topic
+# filtering, and the source list. Edit and re-run — no code changes needed.
+# ============================================================================
+
+run:
+  timezone: America/Chicago   # Central Time (handles CST/CDT automatically)
+  hour_local: 6               # used by the LOCAL scheduler (GitHub Actions has its own cron)
+  lookback_hours: 30          # capture anything published in the last N hours
+                              # (24h + slack so nothing is missed between runs;
+                              #  the dedupe registry prevents repeats)
+  max_articles: 35            # hard cap per daily batch — keeps the LLM usage
+                              # comfortably inside Gemini's free-tier quota
+  max_per_source: 6           # no single outlet may flood the digest
+  reserved_per_category: 3    # guarantee each category its top N articles
+                              # before remaining slots are filled by score
+
+# ----------------------------------------------------------------------------
+# LLM — the summarizer is swappable. Set mode to one of:
+#   hosted : cloud API (default; required for the unattended 6 AM GitHub run)
+#   ollama : local model via Ollama (free/private; only runs while your PC is on)
+#   none   : no LLM — uses the feed's own summary text (useful for testing)
+# Both hosted and ollama use the OpenAI-compatible chat-completions protocol,
+# so you can point base_url at any compatible provider (Gemini, OpenAI, Groq,
+# Anthropic's compatibility endpoint, Ollama, LM Studio...).
+# ----------------------------------------------------------------------------
+llm:
+  mode: hosted
+  hosted:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    model: gemini-2.5-flash
+    api_key_env: GEMINI_API_KEY    # name of the env var holding the key
+    requests_per_minute: 8         # stay under Gemini free-tier rate limits
+  ollama:
+    base_url: http://localhost:11434/v1
+    model: llama3.1:latest         # any model you've pulled: `ollama pull llama3.1`
+    api_key_env: ""                # Ollama needs no key
+    requests_per_minute: 0         # 0 = no throttle (local)
+
+# ----------------------------------------------------------------------------
+# Topic filtering — articles are scored by keyword matches in title + summary.
+#   score = sum over tiers of (tier weight x number of keyword hits, max 3 hits
+#           counted per tier) + the source's trust_boost
+# Articles scoring below min_score are dropped. Keywords are matched as whole
+# words, case-insensitive. Edit freely.
+# ----------------------------------------------------------------------------
+filtering:
+  min_score: 3
+  tiers:
+    # Healthcare administration — the center of gravity (highest weight)
+    admin:
+      weight: 3
+      category: Healthcare Administration
+      keywords:
+        - hospital
+        - health system
+        - health systems
+        - payer
+        - payers
+        - insurer
+        - insurance
+        - reimbursement
+        - Medicare
+        - Medicare Advantage
+        - Medicaid
+        - CMS
+        - prior authorization
+        - revenue cycle
+        - staffing
+        - workforce
+        - merger
+        - acquisition
+        - value-based
+        - accountable care
+        - ACO
+        - claims
+        - billing
+        - price transparency
+        - operating margin
+        - rural hospital
+        - nursing home
+        - post-acute
+        - 340B
+        - site-neutral
+        - utilization
+        - quality measure
+        - patient safety
+        - readmission
+        - health services research
+        - hospital administration
+    # Policy & regulation
+    policy:
+      weight: 2
+      category: Policy & Regulation
+      keywords:
+        - regulation
+        - regulatory
+        - rule
+        - proposed rule
+        - final rule
+        - policy
+        - Congress
+        - legislation
+        - HHS
+        - federal register
+        - executive order
+        - lawsuit
+        - court
+        - antitrust
+        - Affordable Care Act
+        - ACA
+        - marketplace
+        - drug pricing
+        - drug prices
+        - FDA
+        - enrollment
+        - coverage
+    # Health IT / informatics / interoperability
+    health_it:
+      weight: 3
+      category: Healthcare Administration
+      keywords:
+        - interoperability
+        - EHR
+        - electronic health record
+        - health IT
+        - informatics
+        - telehealth
+        - digital health
+        - artificial intelligence
+        - cybersecurity
+        - data breach
+        - TEFCA
+        - FHIR
+    # Public health
+    public_health:
+      weight: 1
+      category: Public Health
+      keywords:
+        - public health
+        - outbreak
+        - vaccine
+        - vaccination
+        - epidemic
+        - pandemic
+        - CDC
+        - mental health
+        - opioid
+        - overdose
+        - maternal
+        - chronic disease
+        - obesity
+        - diabetes
+        - cancer screening
+    # Research signals
+    research:
+      weight: 1
+      category: Research
+      keywords:
+        - study
+        - trial
+        - researchers
+        - findings
+        - journal
+        - cohort
+        - meta-analysis
+  # Articles containing any of these (whole word, title or summary) are dropped
+  exclude_keywords:
+    - celebrity
+    - horoscope
+    - recipe
+
+# Display order of category sections in the app. Articles whose best-scoring
+# tier maps to a category land there; everything else falls into General.
+categories:
+  - Healthcare Administration
+  - Policy & Regulation
+  - Public Health
+  - Research
+  - General
+
+# ----------------------------------------------------------------------------
+# Sources — credible only: government/agencies, peer-reviewed journals,
+# established outlets. To add a source: copy a block, set name/type/url.
+# To remove one: delete its block (or add `enabled: false`).
+#
+# Fields:
+#   type            rss | federal_register | pubmed
+#   category        default section if keyword tiers don't decide one
+#   trust_boost     added to every article's relevance score (gov/journal
+#                   sources get a boost so they pass the filter easily)
+#   require_keywords  true = drop items with zero keyword hits regardless of
+#                     boost (for broad feeds like GAO that cover all topics)
+#   fetch_fulltext  false = don't fetch the article page for the summarizer;
+#                   use the feed summary/abstract instead (paywalled journals)
+# ----------------------------------------------------------------------------
+sources:
+  # ---- U.S. government & agencies ----
+  - name: CMS Newsroom
+    type: rss
+    url: https://www.cms.gov/newsroom/rss-feeds
+    category: Policy & Regulation
+    trust_boost: 3
+
+  - name: HHS News
+    type: rss
+    url: https://www.hhs.gov/rss/news.xml
+    category: Policy & Regulation
+    trust_boost: 3
+    # NOTE: hhs.gov sits behind aggressive bot protection and may refuse
+    # automated requests. The run logs a warning and continues if so.
+
+  - name: CDC Newsroom
+    type: rss
+    url: https://tools.cdc.gov/api/v2/resources/media/132608.rss
+    category: Public Health
+    trust_boost: 2
+
+  - name: FDA Press Announcements
+    type: rss
+    url: https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml
+    category: Policy & Regulation
+    trust_boost: 2
+
+  - name: NIH News Releases
+    type: rss
+    url: https://www.nih.gov/news-releases/feed.xml
+    category: Research
+    trust_boost: 2
+
+  - name: ONC Health IT Buzz
+    type: rss
+    url: https://www.healthit.gov/buzz-blog/feed
+    category: Healthcare Administration
+    trust_boost: 2
+
+  - name: Federal Register
+    type: federal_register
+    # Rules and proposed rules from CMS + HHS via the official API
+    url: https://www.federalregister.gov/api/v1/documents.json
+    agencies:
+      - centers-for-medicare-medicaid-services
+      - health-and-human-services-department
+    doc_types: [RULE, PRORULE]
+    category: Policy & Regulation
+    trust_boost: 3
+    fetch_fulltext: false   # the API abstract is the cleanest legal text
+
+  - name: MedPAC
+    type: rss
+    url: https://www.medpac.gov/feed/
+    category: Healthcare Administration
+    trust_boost: 3
+
+  - name: GAO Reports
+    type: rss
+    url: https://www.gao.gov/rss/reports.xml
+    category: Policy & Regulation
+    trust_boost: 0
+    require_keywords: true   # GAO covers every federal topic — keep health only
+
+  - name: KFF
+    type: rss
+    url: https://www.kff.org/feed/
+    category: Policy & Regulation
+    trust_boost: 2
+
+  # ---- Peer-reviewed / research ----
+  - name: PubMed
+    type: pubmed
+    url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils
+    # Editable E-utilities query — health administration / policy / management
+    query: >-
+      ("health services administration"[MeSH] OR "health policy"[MeSH] OR
+      "hospital administration"[MeSH] OR "practice management"[MeSH] OR
+      "insurance, health"[MeSH]) AND (english[lang]) AND (United States[pl] OR jsubsetaim[text])
+    max_results: 15
+    category: Research
+    trust_boost: 2
+    fetch_fulltext: false
+
+  - name: JAMA
+    type: rss
+    url: https://jamanetwork.com/rss/site_3/67.xml
+    category: Research
+    trust_boost: 1
+    fetch_fulltext: false
+
+  - name: JAMA Health Forum
+    type: rss
+    url: https://jamanetwork.com/rss/site_193/185.xml
+    category: Research
+    trust_boost: 2
+    fetch_fulltext: false
+
+  - name: NEJM
+    type: rss
+    url: https://www.nejm.org/action/showFeed?type=etoc&feed=rss&jc=nejm
+    category: Research
+    trust_boost: 1
+    fetch_fulltext: false
+
+  - name: Health Affairs
+    type: rss
+    url: https://www.healthaffairs.org/action/showFeed?type=etoc&feed=rss&jc=hlthaff
+    category: Research
+    trust_boost: 2
+    fetch_fulltext: false
+
+  # ---- Established health-news outlets ----
+  - name: STAT News
+    type: rss
+    url: https://www.statnews.com/feed/
+    category: General
+    trust_boost: 1
+
+  - name: KFF Health News
+    type: rss
+    url: https://kffhealthnews.org/feed/
+    category: General
+    trust_boost: 1
+
+  - name: Becker's Hospital Review
+    type: rss
+    url: https://www.beckershospitalreview.com/feed/
+    category: Healthcare Administration
+    trust_boost: 1
+
+  - name: Healthcare Dive
+    type: rss
+    url: https://www.healthcaredive.com/feeds/news/
+    category: Healthcare Administration
+    trust_boost: 1
+
+  - name: Fierce Healthcare
+    type: rss
+    url: https://www.fiercehealthcare.com/rss/xml
+    category: Healthcare Administration
+    trust_boost: 1
+
+  - name: Mayo Clinic News Network
+    type: rss
+    url: https://newsnetwork.mayoclinic.org/feed/
+    category: General
+    trust_boost: 0
+    require_keywords: true
+    # NOTE: Cloudflare may block automated requests; logged and skipped if so.
