@@ -3,43 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Healthcare News</title>
+  <title>Vital — Healthcare News</title>
   <meta name="description" content="Daily healthcare administration news digest">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf7">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101312">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF8F3">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14110C">
 
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <!-- Newsreader requested WITHOUT the opsz axis per the design handoff
+       (the variable opsz build has a line-break/paint metric mismatch) -->
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 
   <!-- iOS "Add to Home Screen" support -->
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Healthcare News">
+  <meta name="apple-mobile-web-app-title" content="Vital">
 </head>
 <body>
-  <div class="topbar">
-    <span class="brand">Healthcare<span class="brand-dot">.</span>News</span>
-    <span class="topbar-updated" id="topbar-updated"></span>
+  <div class="vital" id="vital">
+    <!-- app header -->
+    <header class="app-header">
+      <div>
+        <div class="kicker" id="header-kicker"></div>
+        <h1 class="app-title" id="header-title">Vital</h1>
+      </div>
+      <div class="avatar">N</div>
+    </header>
+
+    <!-- main scroll area -->
+    <div class="scroll-area no-sb" id="scroll-area">
+      <div class="screen" id="screen">
+        <p class="empty-note" id="boot-status">Loading today's digest&hellip;</p>
+      </div>
+    </div>
+
+    <!-- bottom nav -->
+    <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+
+    <!-- reader overlay -->
+    <div class="reader-wrap" id="reader-wrap" hidden></div>
   </div>
-
-  <header class="dateline">
-    <h1 id="date-big">Today</h1>
-    <p class="updated" id="updated">Loading&hellip;</p>
-  </header>
-
-  <nav class="chips" id="chips" aria-label="Categories"></nav>
-
-  <main id="app">
-    <p class="status" id="status">Loading today's digest&hellip;</p>
-  </main>
-
-  <footer class="footer">
-    <p id="source-note"></p>
-  </footer>
 
   <script src="app.js"></script>
 </body>

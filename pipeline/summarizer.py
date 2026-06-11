@@ -66,14 +66,14 @@ class LLMClient:
             headers["Authorization"] = f"Bearer {api_key}"
         self._client = httpx.Client(headers=headers, timeout=90.0)
 
-    def chat(self, user_content: str) -> str:
+    def chat(self, user_content: str, system: str = SYSTEM_PROMPT) -> str:
         if self.min_interval:
             wait = self.min_interval - (time.monotonic() - self._last_call)
             if wait > 0:
                 time.sleep(wait)
         payload = {
             "model": self.model,
-            "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+            "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user_content}],
             "temperature": 0.3,
         }
@@ -197,11 +197,58 @@ def summarize_all(articles: list[Article], config: dict) -> list[dict]:
             "published": art.published.isoformat() if art.published else None,
             "category": art.category,
             "score": art.score,
+            "excerpt": art.feed_summary,
             **summary,
         })
         if client and i % 5 == 0:
             log.info("Summarized %d/%d", i, len(articles))
 
+    clusters = synthesize_clusters(results, client)
+
     if client:
         client.close()
-    return results
+    return results, clusters
+
+
+CLUSTER_PROMPT = """\
+You are the editor of a healthcare-administration news digest. Below are
+today's headlines in the "{category}" section. Write ONE sentence (max 28
+words) that synthesizes the through-line across them — what is happening,
+where it's heading. No preamble, no quotes, just the sentence.
+
+{headlines}
+"""
+
+
+def synthesize_clusters(summaries: list[dict], client: LLMClient | None) -> list[dict]:
+    """One cluster per category: story count, distinct sources, and a
+    synthesis sentence (LLM when available, templated meta-summary otherwise)."""
+    by_cat: dict[str, list[dict]] = {}
+    for item in summaries:
+        by_cat.setdefault(item["category"], []).append(item)
+
+    clusters = []
+    for category, items in by_cat.items():
+        sources = list(dict.fromkeys(i["source"] for i in items))
+        synth = None
+        if client and len(items) >= 2:
+            headlines = "\n".join(f"- {i['headline']}" for i in items[:10])
+            try:
+                synth = client.chat(
+                    CLUSTER_PROMPT.format(category=category, headlines=headlines),
+                    system="You are a concise news editor. Reply with plain text only.",
+                ).strip().strip('"') or None
+            except Exception as exc:
+                log.warning("Cluster synthesis failed for %s (%s)", category, exc)
+        if not synth:
+            lead = items[0]["source"]
+            synth = (f"{len(items)} stories this morning across "
+                     f"{len(sources)} sources, led by {lead}.")
+        clusters.append({
+            "label": category,
+            "count": len(items),
+            "sources": sources,
+            "synth": synth,
+        })
+    clusters.sort(key=lambda c: c["count"], reverse=True)
+    return clusters

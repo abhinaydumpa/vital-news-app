@@ -1,0 +1,192 @@
+// data.jsx — Vital content model (original, invented sources & stories)
+const VITAL_ARTICLES = [
+  {
+    id: "glp1-pill",
+    topic: "Metabolic",
+    tone: "clay",
+    title: "A once-weekly GLP-1 pill matched injections for sustained weight loss in a new trial",
+    dek: "The oral formulation held its effect at 18 months — a turning point for access if it scales.",
+    source: "MedDispatch",
+    author: "Dr. Lena Whitfield",
+    time: "2h",
+    read: 5,
+    image: "trial participants in a clinic",
+    keyPoints: [
+      "Oral GLP-1 produced 14.2% mean body-weight reduction at 72 weeks, statistically non-inferior to weekly injection.",
+      "Discontinuation from GI side effects fell to 9%, roughly half the injectable arm.",
+      "A pill removes the cold-chain and needle barriers that limit reach in rural and low-income settings.",
+    ],
+    body: [
+      "For a decade, the most effective obesity medicines have come with a catch: a needle, a refrigerator, and a price that put them out of reach for most of the people who needed them. A trial published this morning suggests that calculus may be changing.",
+      "Researchers following 1,840 adults across 14 countries reported that a once-weekly oral GLP-1 agonist produced a mean body-weight reduction of 14.2% at 72 weeks — a result the authors describe as statistically non-inferior to the injectable standard of care.",
+      "“The headline isn't that a pill works,” said the study's lead author. “It's that the effect held. Eighteen months in, people were still losing weight, and more of them were still taking it.”",
+      "Discontinuation tied to gastrointestinal side effects, the perennial weakness of the drug class, dropped to roughly 9% — about half the rate seen in the injectable comparison arm. Investigators credit a slower titration schedule made practical by daily oral dosing.",
+      "The implications are less about biology than logistics. An oral formulation sidesteps the cold-chain storage and self-injection training that have throttled distribution in rural clinics and lower-income health systems. Whether manufacturing can meet demand — and whether payers will cover it — remains the open question.",
+    ],
+  },
+  {
+    id: "ai-stroke",
+    topic: "AI in Medicine",
+    tone: "teal",
+    title: "The FDA cleared the first autonomous AI to triage stroke scans without a radiologist in the loop",
+    dek: "It flags large-vessel occlusions and pages the on-call team directly. The catch is liability.",
+    source: "BioFront",
+    author: "Marcus Ode",
+    time: "4h",
+    read: 4,
+    image: "CT scan on a hospital monitor",
+    keyPoints: [
+      "The system reads non-contrast CT and CT-angiography and auto-pages the stroke team for suspected large-vessel occlusions.",
+      "In validation it cut median time-to-notification from 51 to 7 minutes across 30 stroke centers.",
+      "Clearance is for triage prioritization only — a human still confirms before intervention.",
+    ],
+    body: [
+      "Regulators have cleared hundreds of AI tools that help doctors. This one is different: for the first time, the software is permitted to act before a radiologist has looked.",
+      "The system ingests non-contrast CT and CT-angiography studies as they come off the scanner, flags suspected large-vessel occlusions, and pages the on-call stroke team directly — no human triage step in between.",
+      "In the validation study spanning 30 stroke centers, median time from scan to team notification fell from 51 minutes to 7. In stroke care, where roughly two million neurons die each minute, that gap is measured in disability.",
+      "The clearance is narrow by design. The AI prioritizes; it does not diagnose or treat. A human still confirms the read before any intervention. But the precedent — software that initiates clinical workflow autonomously — is the part hospital lawyers are reading twice.",
+    ],
+  },
+  {
+    id: "insulin-cap",
+    topic: "Policy",
+    tone: "clay",
+    title: "A bipartisan bill would cap insulin at $35 for everyone — not just Medicare patients",
+    dek: "The Medicare cap already passed. Extending it to private plans is the harder vote.",
+    source: "Public Health Now",
+    author: "Renata Voss",
+    time: "6h",
+    read: 6,
+    image: "insulin pens on a pharmacy counter",
+    keyPoints: [
+      "The bill extends the existing $35 Medicare insulin cap to all commercial insurance plans.",
+      "An estimated 7 million Americans use insulin; roughly 1 in 5 has rationed it due to cost.",
+      "Manufacturers have already cut list prices, complicating the political math.",
+    ],
+    body: [
+      "The $35 insulin cap that took effect for Medicare beneficiaries was, for many, a half-measure — relief for seniors that left working-age patients paying whatever their plan negotiated.",
+      "A bill introduced this week would close that gap, extending the cap to every commercial insurance plan in the country.",
+      "An estimated seven million Americans depend on insulin, and survey after survey finds roughly one in five has skipped or stretched doses because of cost — a practice clinicians link to avoidable hospitalizations and deaths.",
+      "The politics are unusually tangled. Several manufacturers have already slashed list prices, letting opponents argue the market is correcting itself. Supporters counter that voluntary cuts can be reversed the moment attention moves on.",
+    ],
+  },
+  {
+    id: "bp-pill",
+    topic: "Cardiology",
+    tone: "teal",
+    title: "A cheap, decades-old blood pressure pill cut stroke risk by a fifth in the largest trial of its kind",
+    dek: "No new molecule, no patent — just a combination no one had tested at this scale.",
+    source: "Cardia Report",
+    author: "Dr. Sun-woo Park",
+    time: "8h",
+    read: 5,
+    image: "a generic pill bottle",
+    keyPoints: [
+      "A fixed-dose combination of three generic drugs cut stroke risk 20% versus usual care.",
+      "All three components are off-patent and cost pennies per day.",
+      "The barrier is prescribing habit, not price or supply.",
+    ],
+    body: [
+      "The most striking cardiology result of the year did not come from a biotech lab. It came from combining three drugs that have been on pharmacy shelves for decades.",
+      "In a trial of more than 11,000 patients, a single pill bundling three generic antihypertensives at low doses cut the risk of stroke by 20% compared with usual care — with no increase in serious side effects.",
+      "Each component is off-patent and costs pennies. The obstacle, researchers say, isn't money or manufacturing. It's inertia: convincing clinicians to start patients on a combination rather than titrating one drug at a time.",
+    ],
+  },
+  {
+    id: "teen-anxiety",
+    topic: "Mental Health",
+    tone: "clay",
+    title: "A digital therapy app showed lasting benefit for teen anxiety two years out, a rare long-term result",
+    dek: "Most app studies stop at twelve weeks. This one kept following the kids.",
+    source: "Clinical Pulse",
+    author: "Imani Brooks",
+    time: "12h",
+    read: 4,
+    image: "a teenager using a phone",
+    keyPoints: [
+      "Guided CBT delivered through an app maintained symptom reduction at 24 months.",
+      "Benefit was strongest when a human coach checked in monthly.",
+      "Pure self-guided use saw effects fade after six months.",
+    ],
+    body: [
+      "Digital mental health is littered with apps that work brilliantly for twelve weeks and then quietly stop being used. A new study set out to ask what happens after the trial ends.",
+      "Following adolescents for two full years, researchers found that guided cognitive behavioral therapy delivered through an app maintained meaningful reductions in anxiety symptoms — but only under one condition.",
+      "When a human coach checked in monthly, the benefit held. Pure self-guided use saw effects fade after about six months. The takeaway, the authors argue, is that the software was never the whole intervention.",
+    ],
+  },
+  {
+    id: "cancer-blood",
+    topic: "Oncology",
+    tone: "teal",
+    title: "A single blood test flagged twelve cancers before symptoms in a landmark screening study",
+    dek: "The promise is early detection. The peril is false alarms at population scale.",
+    source: "The Vitals",
+    author: "Dr. Omar Haddad",
+    time: "1d",
+    read: 7,
+    image: "a vial of blood in a lab",
+    keyPoints: [
+      "A multi-cancer blood test detected 12 tumor types, many before symptoms appeared.",
+      "Specificity was high, but even rare false positives mean costly follow-up at scale.",
+      "Cost-effectiveness, not accuracy, will decide whether it reaches clinics.",
+    ],
+    body: [
+      "The dream of catching cancer from a single tube of blood crept closer this week — and so did the hard questions that come with it.",
+      "In a study of tens of thousands of adults, a multi-cancer early-detection test identified twelve tumor types, many before any symptom appeared. Specificity was high, meaning false alarms were rare.",
+      "But “rare” behaves strangely at population scale. Screen millions of healthy people and even a tiny false-positive rate produces a flood of anxious patients and expensive follow-up scans. The math that decides this test's fate is economic, not biological.",
+    ],
+  },
+];
+
+const VITAL_CLUSTERS = [
+  {
+    id: "glp1",
+    label: "GLP-1 & Metabolic Health",
+    count: 24,
+    tone: "clay",
+    synth: "Momentum is shifting from injectables to oral formulations and supply from scarcity to surplus. The debate has moved past efficacy to access, cost, and who pays.",
+    sources: ["MedDispatch", "The Vitals", "BioFront", "Cardia Report"],
+    pulse: 92,
+  },
+  {
+    id: "ai-dx",
+    label: "AI Diagnostics",
+    count: 18,
+    tone: "teal",
+    synth: "Regulators are inching from decision-support toward autonomous action. The frontier this month is liability, not accuracy.",
+    sources: ["BioFront", "Clinical Pulse", "The Vitals"],
+    pulse: 78,
+  },
+  {
+    id: "pricing",
+    label: "Drug Pricing Reform",
+    count: 31,
+    tone: "clay",
+    synth: "Caps that started with Medicare are being pushed toward commercial plans. Manufacturers' voluntary cuts have scrambled the usual battle lines.",
+    sources: ["Public Health Now", "MedDispatch"],
+    pulse: 85,
+  },
+  {
+    id: "prep",
+    label: "Pandemic Preparedness",
+    count: 12,
+    tone: "teal",
+    synth: "Wastewater and genomic surveillance are catching signals weeks before clinics. Funding for the networks remains year-to-year.",
+    sources: ["Public Health Now", "BioFront"],
+    pulse: 64,
+  },
+];
+
+const VITAL_TOPICS = [
+  "Metabolic", "AI in Medicine", "Policy", "Cardiology",
+  "Mental Health", "Oncology", "Genomics", "Public Health",
+];
+
+// Canned, smart-sounding answers for "Ask this article" — keyed loosely.
+const VITAL_ASK_SUGGESTIONS = [
+  "Who funded this study?",
+  "How strong is the evidence?",
+  "What's the catch?",
+];
+
+Object.assign(window, { VITAL_ARTICLES, VITAL_CLUSTERS, VITAL_TOPICS, VITAL_ASK_SUGGESTIONS });

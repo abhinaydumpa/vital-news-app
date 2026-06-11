@@ -1,9 +1,14 @@
-# Healthcare News
+# Vital — Healthcare News
 
 A personal, single-user daily digest: every morning at **6:00 AM Central**, a
 pipeline gathers credible U.S. healthcare news (centered on healthcare
 administration), summarizes each article with an LLM, and publishes the batch
 to a mobile-first **PWA** you open on your iPhone like a news app.
+
+The interface implements the **Vital** design (see `design-ref/`): Today /
+Discover / Pulse / Saved tabs, a slide-in article reader with AI key points,
+and an "Ask this article" sheet. It installs to the iPhone home screen as
+"Vital".
 
 - **$0 to run** — free feeds/APIs, Gemini free tier, GitHub Actions + Pages free tier.
 - **Fully portable** — pure Python + a static web app; identical on Windows and macOS.

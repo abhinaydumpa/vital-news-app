@@ -1,12 +1,12 @@
 {
-  "name": "Healthcare News",
-  "short_name": "HC News",
+  "name": "Vital — Healthcare News",
+  "short_name": "Vital",
   "description": "Daily healthcare administration news digest",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fafaf7",
-  "theme_color": "#fafaf7",
+  "background_color": "#FAF8F3",
+  "theme_color": "#FAF8F3",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

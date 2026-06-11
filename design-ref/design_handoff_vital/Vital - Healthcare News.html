@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vital — Healthcare News</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Domine:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #ECEAE4 0%, #E2DFD8 60%, #D9D5CD 100%);
+    padding: 28px 16px;
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  }
+  #root { flex-shrink: 0; }
+
+  /* ── Theme tokens ── */
+  .vital {
+    --paper: #FAF8F3;
+    --paper-2: #F2ECE1;
+    --paper-90: rgba(250, 248, 243, 0.86);
+    --ink: #1C1814;
+    --ink-2: #6F665B;
+    --ink-3: #A89E90;
+    --line: rgba(28, 24, 20, 0.10);
+    --hair: rgba(28, 24, 20, 0.05);
+    --teal: #2E7B6E;
+    --sans: 'Hanken Grotesk', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    /* derived accent tints (adapt to paper + accent automatically) */
+    --clay-soft: color-mix(in srgb, var(--clay) 13%, var(--paper));
+    --clay-line: color-mix(in srgb, var(--clay) 30%, var(--paper));
+    --clay-bright: color-mix(in srgb, var(--clay) 68%, white);
+    --teal-soft: color-mix(in srgb, var(--teal) 13%, var(--paper));
+    /* text that sits on the inverting --ink hero cards */
+    --on-ink-soft: color-mix(in srgb, var(--paper) 60%, transparent);
+    --on-ink-faint: color-mix(in srgb, var(--paper) 22%, transparent);
+    color: var(--ink);
+  }
+  .vital.dark {
+    --paper: #14110C;
+    --paper-2: #211C15;
+    --paper-90: rgba(20, 17, 12, 0.82);
+    --ink: #F3EEE5;
+    --ink-2: #A89E8F;
+    --ink-3: #6E6557;
+    --line: rgba(243, 238, 229, 0.12);
+    --hair: rgba(243, 238, 229, 0.06);
+    --teal: #5FB3A3;
+    --clay-bright: color-mix(in srgb, var(--clay) 78%, white);
+  }
+
+  /* hide scrollbars on internal scrollers */
+  .no-sb { -ms-overflow-style: none; scrollbar-width: none; }
+  .no-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+  /* screen entrance — transform + opacity-via-fade that can never leave
+     content hidden (resting state is fully visible; fade-in is additive) */
+  .screen-anim { animation: fadeUp .42s cubic-bezier(.4, 0, .2, 1) both; }
+  @keyframes fadeUp {
+    0%   { transform: translateY(10px); opacity: 1; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  /* pulse waveform */
+  .wave-bar { animation: wave .9s ease-in-out infinite; transform-origin: center; }
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.45); }
+    50%      { transform: scaleY(1); }
+  }
+
+  /* thinking dots */
+  .vdot { animation: vdot 1s ease-in-out infinite; }
+  @keyframes vdot {
+    0%, 100% { opacity: .25; transform: translateY(0); }
+    50%      { opacity: 1; transform: translateY(-2px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen-anim, .wave-bar, .vdot { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="icons.jsx"></script>
+  <script type="text/babel" src="data.jsx"></script>
+  <script type="text/babel" src="ui.jsx"></script>
+  <script type="text/babel" src="screens-home.jsx"></script>
+  <script type="text/babel" src="screens-reader.jsx"></script>
+  <script type="text/babel" src="screens-more.jsx"></script>
+  <script type="text/babel" src="app.jsx"></script>
+</body>
+</html>

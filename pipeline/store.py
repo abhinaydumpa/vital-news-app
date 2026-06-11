@@ -51,7 +51,8 @@ def save_seen(seen: dict[str, str], new_keys: list[str]) -> None:
     log.info("Seen registry: %d entries", len(pruned))
 
 
-def save_batch(summaries: list[dict], category_order: list[str], stats: dict) -> None:
+def save_batch(summaries: list[dict], category_order: list[str], stats: dict,
+               clusters: list[dict] | None = None) -> None:
     """Group summaries by category (in configured order) and write latest.json."""
     by_cat: dict[str, list[dict]] = {}
     for item in summaries:
@@ -63,6 +64,7 @@ def save_batch(summaries: list[dict], category_order: list[str], stats: dict) ->
     batch = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "article_count": len(summaries),
+        "clusters": clusters or [],
         "categories": [
             {"name": cat,
              "articles": sorted(by_cat[cat],

@@ -1,7 +1,7 @@
 /* Service worker: cache-first for the app shell, network-first for the data
    so opening the app always tries to show this morning's batch. */
 
-const CACHE = "hcnews-v2";
+const CACHE = "hcnews-v3";
 const SHELL = [
   "./",
   "index.html",

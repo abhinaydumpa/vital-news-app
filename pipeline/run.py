@@ -57,8 +57,8 @@ def main() -> int:
     if not articles:
         log.warning("No new articles passed the filters; writing an empty batch.")
 
-    summaries = summarizer.summarize_all(articles, config)
-    store.save_batch(summaries, config.get("categories", []), stats)
+    summaries, clusters = summarizer.summarize_all(articles, config)
+    store.save_batch(summaries, config.get("categories", []), stats, clusters)
     store.save_seen(seen, [a.dedupe_key for a in articles])
 
     if stats["sources_failed"]:
