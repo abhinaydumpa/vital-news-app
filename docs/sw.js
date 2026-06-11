@@ -1,7 +1,7 @@
 /* Service worker: cache-first for the app shell, network-first for the data
    so opening the app always tries to show this morning's batch. */
 
-const CACHE = "hcnews-v3";
+const CACHE = "hcnews-v4";
 const SHELL = [
   "./",
   "index.html",
@@ -28,6 +28,20 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+
+  // Google Fonts: cache-first so the installed app renders offline.
+  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    event.respondWith(
+      caches.match(event.request).then((hit) =>
+        hit || fetch(event.request).then((resp) => {
+          const copy = resp.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+          return resp;
+        })
+      )
+    );
+    return;
+  }
 
   // Today's batch: network first, fall back to the cached copy offline.
   if (url.pathname.endsWith("/data/latest.json")) {

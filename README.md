@@ -31,63 +31,60 @@ registry prevents articles from reappearing across days.
 
 ---
 
-## 1. Install and run locally (Windows; Mac notes in parentheses)
+## 1. Quick start — clone and run (macOS / Windows / Linux)
 
-Prerequisite: [Python 3.11+](https://www.python.org/downloads/) — check the
-"Add python to PATH" box during install. (Mac: `brew install python`.)
+Prerequisite: Python 3.10+ (macOS: `brew install python` or it's already
+there; Windows: [python.org](https://www.python.org/downloads/) with "Add to
+PATH" checked).
 
-```powershell
+```bash
+git clone <this-repo>
 cd Healthcare-News-App
-python -m venv .venv
-.venv\Scripts\activate          # Mac: source .venv/bin/activate
-pip install -r requirements.txt
-python scripts/gen_icons.py      # one-time: generates the PWA icons
+python3 start.py        # Windows: python start.py — or double-click start.bat
 ```
 
-Test the pipeline **without any API key** (uses feed summaries, no LLM):
+That one command does everything: creates the virtual environment, installs
+dependencies, generates the icons, prepares `.env`, fetches today's news
+(automatically using your Gemini key if set, else local Ollama if running,
+else the no-LLM mode), then serves the app, opens it in your browser, and
+prints the URL for your phone. macOS users can also just double-click
+`start.command`.
 
-```powershell
-python -m pipeline.run --mode none
-```
+Re-run with fresh news anytime: `python3 start.py --refresh`
 
-Then view the app:
+## 2. Install it as a real app (Dock, taskbar, home screen)
 
-```powershell
-python -m http.server 8000 --directory docs
-```
+Once it's open in a browser (local or the GitHub Pages URL):
 
-Open <http://localhost:8000>. You should see today's articles grouped by category.
+| Where | How | Result |
+|---|---|---|
+| **macOS** | Safari → **File → Add to Dock** (macOS 14+), or Chrome/Edge → **Install Vital** | Clickable app in the Dock, own window, no browser chrome |
+| **Windows** | Edge/Chrome → install icon in the address bar | App on the taskbar / Start menu |
+| **iPhone/iPad** | Safari → Share → **Add to Home Screen** | Full-screen app icon named "Vital" |
 
-## 2. Set your API key (hosted LLM mode)
+The installed app works offline with the last-loaded batch (articles, fonts,
+and shell are all cached) and always shows the newest digest when opened
+online.
+
+Notes:
+- **Phone on the same Wi-Fi:** use the `http://<your-ip>:8000/` URL that
+  `start.py` prints. If it doesn't load on Windows, allow Python through the
+  firewall prompt.
+- **iPhone away from home (recommended for daily use):** iOS gives full PWA
+  treatment only over HTTPS, so once GitHub Pages is set up (§5), do Add to
+  Home Screen from the `https://<you>.github.io/<repo>/` URL instead.
+
+## 3. Set your API key (hosted LLM mode)
 
 1. Get a **free** Gemini key at <https://aistudio.google.com/apikey> (no credit card).
 2. Copy `.env.example` to `.env` and paste the key:
    ```
    GEMINI_API_KEY=AIza...
    ```
-3. Full run with AI summaries:
-   ```powershell
-   python -m pipeline.run            # or --max 5 for a quick small batch
-   ```
+3. Full run with AI summaries: `python3 start.py --refresh`
 
 `.env` is gitignored — your key never leaves your machine (GitHub Actions uses
 a repo secret instead, see §5).
-
-## 3. View it on your iPhone
-
-**During development (same Wi-Fi):**
-
-1. Find your PC's local IP: `ipconfig` → IPv4 Address, e.g. `192.168.1.23`.
-   (Mac: `ipconfig getifaddr en0`.)
-2. Serve on all interfaces: `python -m http.server 8000 --directory docs --bind 0.0.0.0`
-3. On your iPhone, open Safari → `http://192.168.1.23:8000`.
-   (If it doesn't load, allow Python through the Windows firewall prompt.)
-
-**Permanent (recommended): GitHub Pages** — see §5. Once live, open the
-`https://<you>.github.io/<repo>/` URL in Safari → Share → **Add to Home Screen**.
-It installs like an app, works offline with the last-loaded batch, and always
-shows the newest digest when opened. (Note: iOS only treats it as a full PWA
-over HTTPS, so Add to Home Screen is best done on the Pages URL, not local HTTP.)
 
 ## 4. Hosted API vs. local Ollama — the tradeoff
 
