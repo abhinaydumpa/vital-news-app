@@ -18,9 +18,10 @@ import sys
 import venv
 import webbrowser
 
-# Windows consoles often default to cp1252; keep output safe everywhere.
+# Windows consoles often default to cp1252; keep output safe everywhere,
+# and line-buffered so progress shows promptly even when piped.
 if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -118,8 +119,21 @@ def lan_ip():
         return None
 
 
+def port_in_use(port):
+    """True if anything (IPv4 or IPv6) already answers on this port."""
+    for host in ("127.0.0.1", "::1"):
+        try:
+            with socket.create_connection((host, port), timeout=0.4):
+                return True
+        except OSError:
+            continue
+    return False
+
+
 def free_port(start=8000):
     for port in range(start, start + 20):
+        if port_in_use(port):
+            continue
         with socket.socket() as s:
             try:
                 s.bind(("0.0.0.0", port))
