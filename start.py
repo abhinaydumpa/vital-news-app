@@ -17,6 +17,10 @@ import subprocess
 import sys
 import venv
 import webbrowser
+
+# Windows consoles often default to cp1252; keep output safe everywhere.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -136,9 +140,9 @@ def serve():
     ip = lan_ip()
 
     print()
-    print("  ┌──────────────────────────────────────────────────────────┐")
-    print("  │  Vital — Healthcare News is running                      │")
-    print("  └──────────────────────────────────────────────────────────┘")
+    print("  " + "=" * 56)
+    print("   Vital - Healthcare News is running")
+    print("  " + "=" * 56)
     print()
     say(f"On this computer:   {local}")
     if ip:
