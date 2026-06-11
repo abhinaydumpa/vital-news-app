@@ -1,0 +1,14 @@
+# Keep line endings correct across Windows <-> macOS clones.
+* text=auto
+
+# macOS/Linux launchers and scripts must stay LF (shebang breaks with CRLF)
+*.command text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+
+# Windows launcher stays CRLF
+*.bat text eol=crlf
+
+# Binary
+*.png binary
