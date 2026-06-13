@@ -1,0 +1,82 @@
+{
+ "generated_at": "2026-06-13T16:13:40.826728+00:00",
+ "batch_generated_at": "2026-06-13T16:11:40.033824+00:00",
+ "audio": "briefing.mp3",
+ "duration": 205.51,
+ "voice": "Charon",
+ "model": "gemini-2.5-flash-preview-tts",
+ "segments": [
+  {
+   "url": null,
+   "title": "Intro",
+   "start": 0.0,
+   "duration": 7.67
+  },
+  {
+   "url": "https://www.federalregister.gov/documents/2026/06/15/2026-11994/request-for-information-comprehensive-review-of-the-essential-health-benefits-framework-and-typical",
+   "title": "CMS initiates a comprehensive review of the Affordable Care Act's Essential Health Benefits framework and the 'typical employer plan' standard, seeking public input.",
+   "start": 7.67,
+   "duration": 35.95
+  },
+  {
+   "url": "https://www.beckershospitalreview.com/quality/patient-safety-outcomes/who-watches-the-watchmen-cms-tightens-oversight-of-accrediting-bodies-8-things-to-know/",
+   "title": "Article content unavailable for summary",
+   "start": 43.62,
+   "duration": 14.86
+  },
+  {
+   "url": "https://www.beckershospitalreview.com/capital/8-hospital-projects-worth-1b-in-2026/",
+   "title": "Article content unavailable.",
+   "start": 58.48,
+   "duration": 21.09
+  },
+  {
+   "url": "https://www.statnews.com/2026/06/12/medicare-drug-price-negotiation-loophole-proposed-rule/?utm_campaign=rss",
+   "title": "STAT+: Trump administration revisits policy to close Medicare drug price negotiation loophole",
+   "start": 79.57,
+   "duration": 14.05
+  },
+  {
+   "url": "https://www.beckershospitalreview.com/healthcare-information-technology/ehrs/the-hidden-disparity-built-into-healthcare-interoperability/",
+   "title": "The hidden disparity built into healthcare interoperability",
+   "start": 93.62,
+   "duration": 13.55
+  },
+  {
+   "url": "https://www.beckershospitalreview.com/healthcare-information-technology/ai/health-ai-regulation-gaps-span-scribes-prior-authorization-5-notes/",
+   "title": "Article Content Unavailable Due to Browser Settings",
+   "start": 107.17,
+   "duration": 19.57
+  },
+  {
+   "url": "https://www.beckershospitalreview.com/legal-regulatory-issues/cms-floats-permanent-status-for-medicare-drug-price-negotiations-5-things-to-know/",
+   "title": "CMS floats permanent status for Medicare drug price negotiations: 5 things to know",
+   "start": 126.73,
+   "duration": 19.57
+  },
+  {
+   "url": "https://www.beckershospitalreview.com/legal-regulatory-issues/elevance-sues-former-chief-execution-officer-over-noncompete-agreement/",
+   "title": "Elevance sues former chief execution officer over noncompete agreement",
+   "start": 146.3,
+   "duration": 18.36
+  },
+  {
+   "url": "https://www.healthcaredive.com/news/medicare-advantage-prior-authorization-denials-hhs-oig-post-acute-care/822724/",
+   "title": "Major Medicare Advantage insurers appear to deny care for profit, federal watchdog finds",
+   "start": 164.66,
+   "duration": 18.36
+  },
+  {
+   "url": "https://www.healthcaredive.com/news/cms-creates-office-health-technology-products-ai-interoperability/822710/",
+   "title": "CMS creates office dedicated to health technology",
+   "start": 183.02,
+   "duration": 15.61
+  },
+  {
+   "url": null,
+   "title": "Outro",
+   "start": 198.63,
+   "duration": 6.88
+  }
+ ]
+}
