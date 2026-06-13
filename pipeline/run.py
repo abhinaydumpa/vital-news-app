@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 from dotenv import load_dotenv
 
-from . import collector, store, summarizer
+from . import collector, narrator, store, summarizer
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config" / "config.yaml"
@@ -60,6 +60,7 @@ def main() -> int:
     summaries, clusters = summarizer.summarize_all(articles, config)
     store.save_batch(summaries, config.get("categories", []), stats, clusters)
     store.save_seen(seen, [a.dedupe_key for a in articles])
+    narrator.narrate(config)
 
     if stats["sources_failed"]:
         log.warning("Sources that failed this run: %s",

@@ -6,3 +6,5 @@ trafilatura>=1.8      # clean article-text extraction from HTML
 PyYAML>=6.0           # config file
 python-dotenv>=1.0    # loads .env locally (GitHub Actions uses repo secrets instead)
 tzdata>=2024.1        # IANA timezone data for zoneinfo on Windows
+lameenc>=1.8          # MP3 encoding for the audio briefing (narrator falls
+                      # back to WAV if this ever fails to install)

@@ -38,6 +38,36 @@ llm:
     model: llama3.1:latest         # any model you've pulled: `ollama pull llama3.1`
     api_key_env: ""                # Ollama needs no key
     requests_per_minute: 0         # 0 = no throttle (local)
+  # Audio briefing — narrates the day's top stories into docs/data/briefing.mp3.
+  # Engines are tried in order based on `provider`:
+  #   1. the chosen primary (elevenlabs | gemini)
+  #   2. Gemini TTS (always the first fallback)
+  #   3. the phone's own on-device voice (when no file is produced)
+  # Each engine is used only if its API key is present; any failure falls
+  # through to the next, so the briefing degrades gracefully.
+  tts:
+    enabled: true
+    provider: elevenlabs           # primary voice engine: elevenlabs | gemini
+    elevenlabs:
+      # Most human-sounding. Needs ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID in
+      # .env. NOTE: free ElevenLabs accounts can't use shared "library" voices
+      # via the API (paid plan required) — until then this falls back to Gemini.
+      model: eleven_turbo_v2_5
+      voice_id_env: ELEVENLABS_VOICE_ID
+      api_key_env: ELEVENLABS_API_KEY
+      voice_label: ElevenLabs      # shown in the app's player subtitle
+      output_format: mp3_44100_128
+      requests_per_minute: 0       # paid plans have generous limits; 0 = no throttle
+      segments_per_call: 50        # whole briefing in one request → one clean
+                                   # MP3 (no chained-stream seeking quirks)
+    gemini:
+      # Fallback. Same free-tier key as the summarizer. Voices (30 total):
+      # Charon (informative), Sulafat (warm), Kore (firm), Puck (upbeat).
+      model: gemini-2.5-flash-preview-tts
+      voice: Charon
+      api_key_env: GEMINI_API_KEY
+      requests_per_minute: 6       # TTS preview models have tight free-tier limits
+      segments_per_call: 4
 
 # ----------------------------------------------------------------------------
 # Topic filtering — articles are scored by keyword matches in title + summary.
