@@ -22,9 +22,22 @@ GitHub Actions cron (6 AM CT, DST-aware)
   └─ pipeline/run.py
        ├─ collector.py    fetch ~20 sources (RSS / APIs), dedupe, score relevance
        ├─ summarizer.py   LLM summary per article (hosted Gemini | local Ollama | none)
-       └─ store.py        write docs/data/latest.json
-  └─ commit → GitHub Pages serves docs/ (the PWA + the day's JSON)
+       ├─ store.py        write docs/data/latest.json
+       └─ narrator.py     narrate the briefing with a TTS voice
+                          → docs/data/briefing.mp3 (+ timestamps manifest)
+  └─ commit → GitHub Pages serves docs/ (the PWA + the day's JSON + audio)
 ```
+
+The **Pulse** tab plays the briefing aloud with play/pause, ±15-second skip,
+and a scrubbable progress bar. The narration voice is produced by the first
+available engine, configured in `config.yaml` → `llm.tts`:
+1. **ElevenLabs** (most human-sounding) — set `ELEVENLABS_API_KEY` +
+   `ELEVENLABS_VOICE_ID` in `.env`. Note: free ElevenLabs accounts can't use
+   shared "library" voices via the API, so a paid plan (or a voice in your own
+   library) is required; otherwise it falls back automatically.
+2. **Gemini TTS** — uses the same free-tier `GEMINI_API_KEY` as the summarizer.
+3. **On-device voice** — when no MP3 is produced, the app reads the same
+   summaries with the phone's best installed voice via the Web Speech API.
 
 Only today's batch is kept; each morning replaces it. A small `data/seen.json`
 registry prevents articles from reappearing across days.
