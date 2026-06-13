@@ -23,6 +23,8 @@ function icon(name, size = 24, stroke = 2) {
     send: '<path d="M5 12l14-7-5 14-3-5-6-2z"/>',
     play: '<path d="M7 4l13 8-13 8V4z" fill="currentColor" stroke="none"/>',
     pause: '<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>',
+    seekBack: '<path d="M21 5l-8 7 8 7z" fill="currentColor" stroke="none"/><path d="M13 5l-8 7 8 7z" fill="currentColor" stroke="none"/>',
+    seekFwd: '<path d="M3 5l8 7-8 7z" fill="currentColor" stroke="none"/><path d="M11 5l8 7-8 7z" fill="currentColor" stroke="none"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
     arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -116,8 +118,10 @@ const state = {
   saved: new Set(JSON.parse(localStorage.getItem("vital-saved") || "[]")),
   toneMap: new Map(),
   openArticle: null,
-  pulse: { playing: false, elapsed: 0, timer: null, total: 300 },
+  pulse: { playing: false, elapsed: 0, total: 0, segments: [], segIndex: 0,
+           timer: null, gen: 0, audio: null, manifest: null },
   search: "",
+  webSearch: { query: "", status: "idle", results: [], overview: "", error: "", seq: 0 },
 };
 
 function persistSaved() {
@@ -133,9 +137,10 @@ function toggleSave(article) {
 }
 
 const HEADERS = {
-  today: () => ({ kicker: fmtKickerDate(state.batch.generated_at), title: greeting() }),
+  today: () => ({ kicker: `Vital News · ${fmtKickerDate(state.batch.generated_at)}`, title: greeting() }),
   discover: () => ({ kicker: "Explore", title: "Discover" }),
   pulse: () => ({ kicker: "Daily", title: "Pulse" }),
+  search: () => ({ kicker: "Live web", title: "Search" }),
   saved: () => ({ kicker: "Library", title: "Saved" }),
 };
 
@@ -143,15 +148,23 @@ const TABS = [
   { id: "today", label: "Today", icon: "today" },
   { id: "discover", label: "Discover", icon: "compass" },
   { id: "pulse", label: "Pulse", icon: "pulse" },
+  { id: "search", label: "Search", icon: "search" },
   { id: "saved", label: "Saved", icon: "bookmark" },
 ];
 
 /* ============================ shared atoms ============================== */
 
-function topicLabel(article) {
+function topicLabel(article, tappable = true) {
   const tone = toneFor(article);
-  return el("span", "topic-label" + (tone === "teal" ? " teal" : ""),
-    shortTopic(article.category));
+  const cls = "topic-label" + (tone === "teal" ? " teal" : "");
+  if (!tappable) return el("span", cls, shortTopic(article.category));
+  /* tapping a topic tag runs a live web search for that topic */
+  const btn = el("button", cls + " tl-tap", shortTopic(article.category));
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    runWebSearch(article.category);
+  });
+  return btn;
 }
 
 function photo({ caption, height, round, tone, extraClass }) {
@@ -231,15 +244,18 @@ function briefingHero() {
 
   const foot = el("div", "hero-foot");
   const pill = el("span", "play-pill");
-  pill.appendChild(icon("play", 15));
-  pill.appendChild(document.createTextNode(" Play briefing"));
+  pill.appendChild(icon(state.pulse.playing ? "pause" : "play", 15));
+  pill.appendChild(document.createTextNode(state.pulse.playing ? " Playing briefing" : " Play briefing"));
   foot.appendChild(pill);
   foot.appendChild(el("span", "hero-updated",
     `Updated ${fmtUpdated(state.batch.generated_at)}`));
   inner.appendChild(foot);
 
   hero.appendChild(inner);
-  hero.addEventListener("click", () => goTab("pulse"));
+  hero.addEventListener("click", () => {
+    goTab("pulse");
+    if (!state.pulse.playing) togglePulse();
+  });
   return hero;
 }
 
@@ -462,16 +478,263 @@ function searchResults() {
 }
 
 /* =============================== Pulse ================================== */
+/* The audio briefing has two engines:
+
+   1. Narrated audio (preferred): the pipeline pre-generates the briefing
+      with a Gemini TTS voice (data/briefing.mp3 + briefing.json manifest of
+      per-story timestamps). A real <audio> element gives sample-accurate
+      play/pause/seek.
+
+   2. On-device speech (fallback, when no audio file matches today's batch):
+      the Web Speech API reads the same summaries with the best installed
+      system voice. SpeechSynthesis has no native seek, so each story is a
+      "segment" with an estimated duration; rewind/forward re-synthesize the
+      current segment from an estimated word offset. */
+
+const synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+const PULSE_WPM = 165;     // estimated speaking rate, drives the seek bar
+const PULSE_SKIP = 15;     // seconds per rewind/forward tap
+
+/* Prefer the high-quality system voices (iOS "Enhanced"/"Premium" Siri-class
+   voices, Chrome's Google voices) over the robotic default. */
+let pulseVoice = null;
+function pickPulseVoice() {
+  if (!synth) return null;
+  const voices = synth.getVoices()
+    .filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+  const score = (v) => {
+    const n = v.name.toLowerCase();
+    return (/premium/.test(n) ? 5 : 0) + (/enhanced/.test(n) ? 4 : 0) +
+           (/natural|neural/.test(n) ? 4 : 0) + (/siri/.test(n) ? 3 : 0) +
+           (/google/.test(n) ? 2 : 0) +
+           (v.lang.toLowerCase() === "en-us" ? 1 : 0) + (v.localService ? 1 : 0);
+  };
+  return voices.sort((a, b) => score(b) - score(a))[0] || null;
+}
+if (synth) {
+  pulseVoice = pickPulseVoice();
+  if (typeof synth.addEventListener === "function") {
+    synth.addEventListener("voiceschanged", () => { pulseVoice = pickPulseVoice(); });
+  }
+}
 
 function briefingFeed() {
   return state.articles.slice(0, 10);
 }
 
 function fmtClock(s) {
+  s = Math.max(0, Math.round(s));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
+/* ---- engine 1: pre-narrated audio file ---- */
+
+function setupBriefingAudio(manifest) {
+  const p = state.pulse;
+  const audio = new Audio("data/" + manifest.audio);
+  audio.preload = "metadata";
+  p.audio = audio;
+  p.manifest = manifest;
+  p.segments = manifest.segments || [];
+  p.total = manifest.duration || 1;
+
+  audio.addEventListener("loadedmetadata", () => {
+    if (isFinite(audio.duration) && audio.duration > 0) p.total = audio.duration;
+    updatePulseUI();
+  });
+  audio.addEventListener("timeupdate", () => {
+    p.elapsed = audio.currentTime;
+    p.segIndex = audioSegmentIndex(p.elapsed);
+    updatePulseUI();
+  });
+  audio.addEventListener("ended", () => {
+    p.playing = false;
+    p.elapsed = p.total;
+    updatePulseUI();
+  });
+  audio.addEventListener("error", () => {
+    /* audio file missing/broken — drop back to the speech engine */
+    p.audio = null;
+    p.manifest = null;
+    p.playing = false;
+    p.segments = [];
+    p.total = 0;
+    p.elapsed = 0;
+    updatePulseUI();
+  });
+}
+
+function audioSegmentIndex(t) {
+  const segs = state.pulse.segments;
+  let idx = 0;
+  for (let i = 0; i < segs.length; i++) {
+    if (t >= segs[i].start) idx = i;
+  }
+  return idx;
+}
+
+/* Which story row to highlight: audio segments carry the article URL
+   (intro/outro have none); speech segments are the stories themselves. */
+function activeFeedIndex() {
+  const p = state.pulse;
+  if (!p.audio) return p.segIndex;
+  const seg = p.segments[p.segIndex];
+  if (!seg || !seg.url) return -1;
+  return briefingFeed().findIndex((a) => a.url === seg.url);
+}
+
+/* ---- engine 2: on-device speech synthesis ---- */
+
+function buildPulseSegments() {
+  let t = 0;
+  return briefingFeed().map((article) => {
+    const text = [article.headline || article.title, article.why_it_matters]
+      .filter(Boolean).join(". ");
+    const words = text.split(/\s+/).filter(Boolean).length;
+    const duration = Math.max(4, (words / PULSE_WPM) * 60);
+    const seg = { article, text, start: t, duration };
+    t += duration;
+    return seg;
+  });
+}
+
+function ensurePulseSegments() {
+  const p = state.pulse;
+  if (p.audio || p.segments.length || !state.articles.length) return;
+  p.segments = buildPulseSegments();
+  p.total = Math.max(1, p.segments.reduce((sum, s) => sum + s.duration, 0));
+}
+
+function segmentAt(elapsed) {
+  const segs = state.pulse.segments;
+  for (let i = 0; i < segs.length; i++) {
+    if (elapsed < segs[i].start + segs[i].duration || i === segs.length - 1) {
+      return { index: i, seg: segs[i], offset: Math.max(0, elapsed - segs[i].start) };
+    }
+  }
+  return { index: 0, seg: segs[0], offset: 0 };
+}
+
+function stopSpeech() {
+  state.pulse.gen += 1;
+  if (synth) synth.cancel();
+}
+
+function speakFrom(elapsed) {
+  const p = state.pulse;
+  ensurePulseSegments();
+  if (!synth || !p.segments.length) return;
+
+  elapsed = Math.max(0, Math.min(elapsed, p.total));
+  stopSpeech();
+  const myGen = p.gen;
+
+  const { index, seg, offset } = segmentAt(elapsed);
+  p.segIndex = index;
+  p.elapsed = elapsed;
+
+  /* estimate a character offset within the segment text to "seek" into it */
+  const frac = seg.duration > 0 ? offset / seg.duration : 0;
+  let charIdx = Math.min(seg.text.length, Math.round(frac * seg.text.length));
+  while (charIdx > 0 && charIdx < seg.text.length && !/\s/.test(seg.text[charIdx - 1])) charIdx--;
+  const spoken = seg.text.slice(charIdx).trim() || seg.text;
+
+  const utter = new SpeechSynthesisUtterance(spoken);
+  utter.rate = 1;
+  if (pulseVoice) utter.voice = pulseVoice;
+  utter.onboundary = (e) => {
+    if (myGen !== p.gen || !p.playing || typeof e.charIndex !== "number") return;
+    const f = Math.min(1, (charIdx + e.charIndex) / Math.max(1, seg.text.length));
+    p.elapsed = seg.start + f * seg.duration;
+    updatePulseUI();
+  };
+  const advance = () => {
+    if (myGen !== p.gen || !p.playing) return;
+    if (index < p.segments.length - 1) {
+      speakFrom(seg.start + seg.duration);
+    } else {
+      p.playing = false;
+      p.elapsed = p.total;
+      clearInterval(p.timer);
+      updatePulseUI();
+    }
+  };
+  utter.onend = advance;
+  utter.onerror = (e) => {
+    if (e.error !== "canceled" && e.error !== "interrupted") advance();
+  };
+  synth.speak(utter);
+}
+
+function startPulseTicker() {
+  const p = state.pulse;
+  clearInterval(p.timer);
+  p.timer = setInterval(() => {
+    if (!p.playing) return;
+    const seg = p.segments[p.segIndex];
+    if (seg) p.elapsed = Math.min(seg.start + seg.duration - 0.05, p.elapsed + 1);
+    updatePulseUI();
+  }, 1000);
+}
+
+/* ---- shared controls (branch per engine) ---- */
+
+function togglePulse() {
+  const p = state.pulse;
+  if (p.audio) {
+    if (p.playing) {
+      p.playing = false;
+      p.audio.pause();
+    } else {
+      if (p.elapsed >= p.total - 0.25) p.audio.currentTime = 0;
+      p.playing = true;
+      p.audio.play().catch(() => { p.playing = false; updatePulseUI(); });
+    }
+    updatePulseUI();
+    return;
+  }
+  ensurePulseSegments();
+  if (!synth || !p.segments.length) return;
+  if (p.playing) {
+    p.playing = false;
+    stopSpeech();
+    clearInterval(p.timer);
+  } else {
+    if (p.elapsed >= p.total) { p.elapsed = 0; p.segIndex = 0; }
+    p.playing = true;
+    speakFrom(p.elapsed);
+    startPulseTicker();
+  }
+  updatePulseUI();
+}
+
+function seekPulseTo(target) {
+  const p = state.pulse;
+  if (p.audio) {
+    target = Math.max(0, Math.min(p.total, target));
+    p.audio.currentTime = target;
+    p.elapsed = target;
+    p.segIndex = audioSegmentIndex(target);
+    updatePulseUI();
+    return;
+  }
+  ensurePulseSegments();
+  if (!p.segments.length) return;
+  target = Math.max(0, Math.min(p.total, target));
+  if (p.playing) speakFrom(target);
+  else {
+    p.elapsed = target;
+    p.segIndex = segmentAt(target).index;
+  }
+  updatePulseUI();
+}
+
+function seekPulse(deltaSeconds) {
+  seekPulseTo(state.pulse.elapsed + deltaSeconds);
+}
+
 function pulseScreen() {
+  ensurePulseSegments();
   const screen = el("div");
   const feed = briefingFeed();
   const { total } = state.pulse;
@@ -486,9 +749,12 @@ function pulseScreen() {
   kick.appendChild(el("span", "", "Daily Pulse"));
   player.appendChild(kick);
 
-  player.appendChild(el("div", "p-title", "Your 5-minute briefing"));
+  player.appendChild(el("div", "p-title", "Your audio briefing"));
+  const voiceNote = state.pulse.audio
+    ? ` · AI voice (${state.pulse.manifest.voice})`
+    : synth ? " · on-device voice" : " · voice unavailable in this browser";
   player.appendChild(el("div", "p-sub",
-    `${fmtKickerDate(state.batch.generated_at).replace(" · ", ", ")} · ${feed.length} stories`));
+    `${fmtKickerDate(state.batch.generated_at).replace(" · ", ", ")} · ${feed.length} stories${voiceNote}`));
 
   const wave = el("div", "waveform");
   for (let i = 0; i < 42; i++) {
@@ -501,16 +767,43 @@ function pulseScreen() {
   player.appendChild(wave);
 
   const controls = el("div", "p-controls");
+
+  const buttons = el("div", "p-buttons");
+
+  const backBtn = el("button", "p-skip");
+  backBtn.setAttribute("aria-label", `Rewind ${PULSE_SKIP} seconds`);
+  backBtn.appendChild(icon("seekBack", 26));
+  backBtn.appendChild(el("span", "amt", String(PULSE_SKIP)));
+  backBtn.addEventListener("click", () => seekPulse(-PULSE_SKIP));
+  buttons.appendChild(backBtn);
+
   const playBtn = el("button", "p-play");
+  playBtn.setAttribute("aria-label", state.pulse.playing ? "Pause briefing" : "Play briefing");
   playBtn.appendChild(icon(state.pulse.playing ? "pause" : "play", 22));
   playBtn.addEventListener("click", togglePulse);
-  controls.appendChild(playBtn);
+  buttons.appendChild(playBtn);
+
+  const fwdBtn = el("button", "p-skip");
+  fwdBtn.setAttribute("aria-label", `Forward ${PULSE_SKIP} seconds`);
+  fwdBtn.appendChild(icon("seekFwd", 26));
+  fwdBtn.appendChild(el("span", "amt", String(PULSE_SKIP)));
+  fwdBtn.addEventListener("click", () => seekPulse(PULSE_SKIP));
+  buttons.appendChild(fwdBtn);
+
+  controls.appendChild(buttons);
 
   const track = el("div", "p-track");
+  const barHit = el("div", "p-bar-hit");
   const barOuter = el("div", "p-bar");
   const fill = el("div", "fill");
   barOuter.appendChild(fill);
-  track.appendChild(barOuter);
+  barHit.appendChild(barOuter);
+  barHit.addEventListener("click", (e) => {
+    const rect = barOuter.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    seekPulseTo(frac * state.pulse.total);
+  });
+  track.appendChild(barHit);
   const times = el("div", "p-times");
   times.appendChild(el("span", "", "0:00"));
   times.appendChild(el("span", "", `-${fmtClock(total)}`));
@@ -549,33 +842,16 @@ function pulseScreen() {
   return screen;
 }
 
-function togglePulse() {
-  const p = state.pulse;
-  p.playing = !p.playing;
-  clearInterval(p.timer);
-  if (p.playing) {
-    if (p.elapsed >= p.total) p.elapsed = 0;
-    p.timer = setInterval(() => {
-      p.elapsed += 1;
-      if (p.elapsed >= p.total) {
-        p.elapsed = p.total;
-        p.playing = false;
-        clearInterval(p.timer);
-      }
-      updatePulseUI();
-    }, 1000);
-  }
-  updatePulseUI();
-}
-
 function updatePulseUI() {
   if (state.tab !== "pulse") return;
   const p = state.pulse;
-  const feed = briefingFeed();
   const screen = document.getElementById("screen");
 
   const playBtn = screen.querySelector(".p-play");
-  if (playBtn) playBtn.replaceChildren(icon(p.playing ? "pause" : "play", 22));
+  if (playBtn) {
+    playBtn.replaceChildren(icon(p.playing ? "pause" : "play", 22));
+    playBtn.setAttribute("aria-label", p.playing ? "Pause briefing" : "Play briefing");
+  }
 
   const fill = screen.querySelector(".p-bar .fill");
   if (fill) fill.style.width = (p.elapsed / p.total * 100) + "%";
@@ -592,8 +868,7 @@ function updatePulseUI() {
     bar.classList.toggle("wave-bar", p.playing);
   });
 
-  const active = Math.min(feed.length - 1,
-    Math.floor((p.elapsed / p.total) * feed.length));
+  const active = activeFeedIndex();
   screen.querySelectorAll(".pulse-item").forEach((item) => {
     const on = Number(item.dataset.i) === active && p.playing;
     item.classList.toggle("now", on);
@@ -625,6 +900,208 @@ function savedScreen() {
     wrap.appendChild(rowCard(a));
   });
   return wrap;
+}
+
+/* =============================== Search ================================= */
+/* Live search across PubMed (NCBI E-utilities) and Google News RSS — both
+   free and keyless. The browser can't fetch cross-origin RSS/XML, so the
+   local server's /api/search proxy queries both, merges, dedupes, and
+   scopes every query to healthcare. A Gemini overview paragraph loads after
+   the results; if it fails, the results stand alone. */
+
+const SEARCH_SUGGESTIONS = ["Medicare policy", "hospital staffing", "value-based care"];
+
+async function runWebSearch(query) {
+  query = (query || "").trim();
+  if (!query) return;
+  const ws = state.webSearch;
+  ws.query = query;
+  ws.status = "loading";
+  ws.results = [];
+  ws.overview = "";
+  ws.error = "";
+  const seq = ++ws.seq;
+  if (state.tab !== "search") goTab("search");
+  else renderScreen(false);
+
+  let payload;
+  try {
+    const resp = await fetch(`api/search?q=${encodeURIComponent(query)}`,
+      { cache: "no-store" });
+    payload = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(payload.message ||
+        "Search is unavailable right now — try again in a moment.");
+    }
+  } catch (err) {
+    if (seq !== ws.seq) return;
+    ws.status = "error";
+    ws.error = err.message || "Couldn't reach search.";
+    if (state.tab === "search") renderScreen(false);
+    return;
+  }
+  if (seq !== ws.seq) return;
+
+  ws.results = (payload.results || []).filter((r) => r.title && r.url);
+  ws.status = ws.results.length ? "done" : "empty";
+  if (state.tab === "search") renderScreen(false);
+
+  if (ws.results.length) fetchOverview(query, ws.results, seq);
+}
+
+async function fetchOverview(query, results, seq) {
+  const ws = state.webSearch;
+  try {
+    const resp = await fetch("api/overview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify({
+        query,
+        items: results.slice(0, 8).map((r) => ({ title: r.title, snippet: r.snippet })),
+      }),
+    });
+    if (!resp.ok) return;             // overview is best-effort
+    const data = await resp.json();
+    if (seq !== ws.seq || !data.text) return;
+    ws.overview = data.text;
+    if (state.tab === "search") renderScreen(false);
+  } catch (e) { /* skip silently per spec */ }
+}
+
+function queryWords(query) {
+  return query.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+}
+
+function relevanceFor(query, r) {
+  const words = queryWords(query);
+  if (!words.length) return "medium";
+  const title = r.title.toLowerCase();
+  const hits = words.filter((w) => title.includes(w)).length;
+  return hits >= Math.ceil(words.length / 2) ? "high" : "medium";
+}
+
+/* Build the snippet with query terms wrapped in <mark> — DOM nodes only,
+   never innerHTML, since this is third-party text. */
+function highlightedSnippet(text, query) {
+  const p = el("p", "ws-snippet");
+  const words = queryWords(query);
+  if (!words.length || !text) {
+    p.textContent = text || "";
+    return p;
+  }
+  const re = new RegExp(`(${words.map((w) =>
+    w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  for (const part of text.split(re)) {
+    if (re.test(part)) {
+      re.lastIndex = 0;
+      p.appendChild(el("mark", "ws-hl", part));
+    } else {
+      p.appendChild(document.createTextNode(part));
+    }
+    re.lastIndex = 0;
+  }
+  return p;
+}
+
+function searchResultCard(r, i) {
+  const card = el("button", "ws-card ws-in");
+  card.style.animationDelay = (Math.min(i, 12) * 0.05) + "s";
+
+  const top = el("div", "ws-top");
+  top.appendChild(el("span", "ws-src", r.source));
+  const rel = relevanceFor(state.webSearch.query, r);
+  top.appendChild(el("span", `rel-chip ${rel}`, rel === "high" ? "Strong match" : "Match"));
+  card.appendChild(top);
+
+  card.appendChild(el("h3", "", r.title));
+  card.appendChild(highlightedSnippet(r.snippet, state.webSearch.query));
+
+  const meta = el("div", "ws-meta");
+  meta.appendChild(el("span", "", r.age || relTime(r.published)));
+  card.appendChild(meta);
+
+  card.addEventListener("click", () => openReader({
+    source: r.source,
+    url: r.url,
+    title: r.title,
+    headline: r.title,
+    published: r.published,
+    category: "Search",
+    excerpt: r.snippet,
+    takeaways: [],
+    why_it_matters: "",
+    related_links: [],
+  }));
+  return card;
+}
+
+function searchScreen() {
+  const ws = state.webSearch;
+  const screen = el("div", "ws pad-x");
+
+  /* input row */
+  const bar = el("div", "search-bar ws-bar");
+  bar.appendChild(icon("search", 19));
+  const input = el("input");
+  input.placeholder = "Search healthcare news…";
+  input.value = ws.query;
+  input.enterKeyHint = "search";
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") runWebSearch(input.value);
+  });
+  bar.appendChild(input);
+  const go = el("button", "ws-go", "Search");
+  go.addEventListener("click", () => runWebSearch(input.value));
+  bar.appendChild(go);
+  screen.appendChild(bar);
+
+  const body = el("div", "ws-body");
+  screen.appendChild(body);
+
+  if (ws.status === "idle") {
+    body.appendChild(el("p", "ws-hint",
+      "Search live healthcare coverage. Sources: PubMed + Google News."));
+    const sugg = el("div", "ws-suggest");
+    for (const s of SEARCH_SUGGESTIONS) {
+      const chip = el("button", "chip", s);
+      chip.addEventListener("click", () => runWebSearch(s));
+      sugg.appendChild(chip);
+    }
+    body.appendChild(sugg);
+
+  } else if (ws.status === "loading") {
+    for (let i = 0; i < 3; i++) {
+      const sk = el("div", "ws-skel");
+      sk.appendChild(el("div", "l w40"));
+      sk.appendChild(el("div", "l w90"));
+      sk.appendChild(el("div", "l w75"));
+      body.appendChild(sk);
+    }
+
+  } else if (ws.status === "error") {
+    const err = el("div", "ws-state");
+    err.appendChild(el("h3", "", "Search hit a snag"));
+    err.appendChild(el("p", "", ws.error));
+    body.appendChild(err);
+
+  } else if (ws.status === "empty") {
+    const none = el("div", "ws-state");
+    none.appendChild(el("h3", "", "No results"));
+    none.appendChild(el("p", "",
+      `Nothing matched “${ws.query}”. Try fewer or broader words.`));
+    body.appendChild(none);
+
+  } else {
+    if (ws.overview) {
+      const ov = el("div", "ws-overview ws-in");
+      ov.appendChild(aiBadge("AI Overview"));
+      ov.appendChild(el("p", "", ws.overview));
+      body.appendChild(ov);
+    }
+    ws.results.forEach((r, i) => body.appendChild(searchResultCard(r, i)));
+  }
+  return screen;
 }
 
 /* =============================== Reader ================================= */
@@ -701,7 +1178,7 @@ function readerScreen(article) {
   const body = el("div", "reader-body");
 
   const head = el("div");
-  head.appendChild(topicLabel(article));
+  head.appendChild(topicLabel(article, false));
   head.appendChild(el("h1", "", article.headline || article.title));
   if (article.why_it_matters) head.appendChild(el("p", "dek", article.why_it_matters));
   const metaWrap = el("div");
@@ -952,6 +1429,7 @@ function renderScreen(animate) {
     today: homeScreen,
     discover: discoverScreen,
     pulse: pulseScreen,
+    search: searchScreen,
     saved: savedScreen,
   }[state.tab];
   screen.replaceChildren(build());
@@ -975,6 +1453,18 @@ async function boot() {
       .map((c) => c.name);
     state.articles.forEach((a, i) =>
       state.toneMap.set(a.url, i % 2 ? "teal" : "clay"));
+
+    /* narrated briefing: only use audio that was generated for THIS batch */
+    try {
+      const bresp = await fetch("data/briefing.json", { cache: "no-store" });
+      if (bresp.ok) {
+        const manifest = await bresp.json();
+        if (manifest.audio && (manifest.segments || []).length &&
+            manifest.batch_generated_at === state.batch.generated_at) {
+          setupBriefingAudio(manifest);
+        }
+      }
+    } catch (e) { /* no narrated audio — speech fallback handles it */ }
 
     renderHeader();
     renderTabbar();
@@ -1007,5 +1497,14 @@ async function boot() {
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(console.error);
 }
+
+/* stop any in-progress briefing when the app is closed or backgrounded */
+window.addEventListener("pagehide", () => {
+  if (synth) synth.cancel();
+  if (state.pulse.audio && state.pulse.playing) {
+    state.pulse.audio.pause();
+    state.pulse.playing = false;
+  }
+});
 
 boot();

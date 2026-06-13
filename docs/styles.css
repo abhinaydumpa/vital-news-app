@@ -118,7 +118,8 @@ button:active .pressable, .pressable:active { transform: scale(0.92); }
   background: var(--ink);
   color: var(--paper);
   display: flex; align-items: center; justify-content: center;
-  font-weight: 700; font-size: 16px;
+  font-weight: 700; font-size: 14px;
+  letter-spacing: 0.02em;
 }
 
 /* --- scroll area + screen entrance ------------------------------------------ */
@@ -498,7 +499,8 @@ button:active .pressable, .pressable:active { transform: scale(0.92); }
   50%      { transform: scaleY(1); }
 }
 
-.p-controls { display: flex; align-items: center; gap: 14px; }
+.p-controls { display: flex; flex-direction: column; gap: 16px; }
+.p-buttons { display: flex; align-items: center; justify-content: center; gap: 36px; }
 .p-play {
   width: 52px; height: 52px;
   border-radius: 999px;
@@ -506,12 +508,24 @@ button:active .pressable, .pressable:active { transform: scale(0.92); }
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.p-track { flex: 1; }
+.p-skip {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: var(--paper);
+}
+.p-skip .amt {
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.05em; color: var(--on-ink-soft);
+}
+.p-track { width: 100%; }
+.p-bar-hit { padding: 11px 0; }
 .p-bar { height: 4px; border-radius: 999px; background: var(--on-ink-faint); }
-.p-bar .fill { height: 100%; background: var(--paper); border-radius: 999px; width: 0; }
+.p-bar .fill {
+  height: 100%; background: var(--paper); border-radius: 999px; width: 0;
+  transition: width 0.2s linear;
+}
 .p-times {
   display: flex; justify-content: space-between;
-  margin-top: 7px;
+  margin-top: 0;
   font-family: var(--mono);
   font-size: 11.5px; color: var(--on-ink-soft);
 }
@@ -550,6 +564,116 @@ button:active .pressable, .pressable:active { transform: scale(0.92); }
   /* NOTE: no text-wrap:pretty here, per handoff */
 }
 .pulse-item .pi-meta { font-size: 12.5px; color: var(--ink-3); margin-top: 7px; }
+
+/* --- Search ------------------------------------------------------------------------ */
+.ws { display: flex; flex-direction: column; gap: 16px; }
+.ws-bar { padding-right: 8px; }
+.ws-go {
+  flex-shrink: 0;
+  background: var(--clay); color: #fff;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13.5px; font-weight: 600;
+}
+.ws-body { display: flex; flex-direction: column; gap: 14px; }
+.ws-hint { font-size: 14.5px; color: var(--ink-2); line-height: 1.5; padding-top: 6px; }
+.ws-suggest { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* topic tags are buttons now; keep them looking identical to the labels */
+.tl-tap { padding: 0; text-align: left; }
+.tl-tap:active { opacity: 0.6; }
+
+.ws-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  background: var(--paper);
+  text-align: left;
+  width: 100%;
+  display: flex; flex-direction: column; gap: 9px;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.ws-card:active { transform: scale(0.985); }
+.ws-card .ws-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ws-card .ws-src {
+  font-family: var(--mono);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rel-chip {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+.rel-chip.high { background: var(--clay-soft); color: var(--clay); border: 1px solid var(--clay-line); }
+.rel-chip.medium { background: var(--paper-2); color: var(--ink-3); border: 1px solid var(--line); }
+.ws-card h3 {
+  font-family: var(--serif);
+  font-size: 19px; line-height: 1.2; font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.ws-snippet { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.ws-hl {
+  background: var(--clay-soft);
+  color: var(--clay);
+  font-weight: 600;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.ws-meta { font-size: 12.5px; color: var(--ink-3); }
+
+.ws-overview {
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  background: var(--clay-soft);
+  border: 1px solid var(--clay-line);
+}
+.ws-overview p {
+  font-size: 14.5px; line-height: 1.55; color: var(--ink);
+  margin-top: 12px;
+  text-wrap: pretty;
+}
+
+/* result entrance: fade-in stagger via per-card animation-delay */
+.ws-in { animation: wsIn .4s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes wsIn {
+  0%   { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* loading skeleton */
+.ws-skel {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 11px;
+}
+.ws-skel .l {
+  height: 13px; border-radius: 6px;
+  background: linear-gradient(90deg, var(--paper-2) 25%, var(--hair) 50%, var(--paper-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+.ws-skel .w40 { width: 40%; } .ws-skel .w90 { width: 90%; } .ws-skel .w75 { width: 75%; }
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.ws-state { padding: 36px 10px; text-align: center; }
+.ws-state h3 {
+  font-family: var(--serif);
+  font-size: 20px; font-weight: 500; color: var(--ink);
+}
+.ws-state p { font-size: 14.5px; color: var(--ink-2); margin-top: 8px; line-height: 1.5; }
 
 /* --- Saved ----------------------------------------------------------------------- */
 .saved-empty {
@@ -826,6 +950,6 @@ button:active .pressable, .pressable:active { transform: scale(0.92); }
 
 /* --- reduced motion -------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .screen-anim, .wave-bar, .vdot { animation: none !important; }
+  .screen-anim, .wave-bar, .vdot, .ws-in, .ws-skel .l { animation: none !important; }
   .reader-wrap, .ask-sheet, .ask-scrim { transition: none !important; }
 }
