@@ -675,6 +675,143 @@ button:active .pressable, .pressable:active { transform: scale(0.92); }
 }
 .ws-state p { font-size: 14.5px; color: var(--ink-2); margin-top: 8px; line-height: 1.5; }
 
+/* --- Research ---------------------------------------------------------------------- */
+.rs { display: flex; flex-direction: column; gap: 16px; }
+
+.rs-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rs-seg {
+  display: inline-flex; flex-shrink: 0;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 3px; background: var(--paper-2);
+}
+.rs-seg-btn {
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px; font-weight: 600; color: var(--ink-2);
+  transition: background .2s, color .2s;
+}
+.rs-seg-btn.on { background: var(--ink); color: var(--paper); }
+.rs-formats { display: flex; gap: 8px; overflow-x: auto; flex: 1; }
+
+.rs-body { display: flex; flex-direction: column; gap: 16px; }
+
+/* loading */
+.rs-loading {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 28px 10px 8px; text-align: center;
+}
+.rs-loading .rs-spark { color: var(--clay); animation: rsPulse 1.4s ease-in-out infinite; }
+.rs-progress-msg { font-size: 14.5px; color: var(--ink-2); font-weight: 500; }
+@keyframes rsPulse {
+  0%, 100% { opacity: .4; transform: scale(0.9); }
+  50%      { opacity: 1; transform: scale(1.05); }
+}
+
+/* report header */
+.rs-report-head { display: flex; flex-direction: column; gap: 8px; }
+.rs-report-head .rs-topic {
+  font-family: var(--serif);
+  font-size: 26px; line-height: 1.15; font-weight: 500;
+  letter-spacing: -0.015em; color: var(--ink);
+  text-wrap: pretty;
+}
+.rs-report-meta {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11.5px;
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3);
+}
+.rs-report-meta .sep { color: var(--ink-3); }
+
+/* report body typography */
+.rs-report { display: flex; flex-direction: column; gap: 16px; }
+.rs-report .rs-h {
+  font-family: var(--serif);
+  font-size: 19px; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--ink); margin-top: 4px;
+}
+.rs-report .rs-p {
+  font-family: var(--serif);
+  font-size: 17px; line-height: 1.65; color: var(--ink);
+  text-wrap: pretty;
+}
+.rs-report .rs-bullets { display: flex; flex-direction: column; gap: 10px; }
+.rs-report .rs-bullet { display: flex; gap: 11px; font-size: 16px; line-height: 1.55; color: var(--ink); }
+.rs-report .rs-bullet .rs-dot {
+  flex-shrink: 0; margin-top: 9px;
+  width: 5px; height: 5px; border-radius: 999px; background: var(--clay);
+}
+
+/* inline citation chips */
+.rs-cite {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  margin: 0 1px; vertical-align: super;
+  border-radius: 5px;
+  background: var(--teal-soft); color: var(--teal);
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  line-height: 1; transition: transform .12s, background .2s;
+}
+.rs-cite:active { transform: scale(0.9); }
+
+.rs-save {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--ink); color: var(--paper);
+  border-radius: 999px; padding: 11px 20px;
+  font-size: 14.5px; font-weight: 600;
+}
+.rs-save:active { transform: scale(0.97); }
+
+/* sources panel */
+.rs-sources { display: flex; flex-direction: column; gap: 12px; }
+.rs-source-list { display: flex; flex-direction: column; gap: 12px; }
+.rs-source { text-decoration: none; scroll-margin-top: 16px; }
+.rs-source .rs-srcwrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.rs-source .rs-num {
+  flex-shrink: 0;
+  width: 20px; height: 20px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--teal-soft); color: var(--teal);
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+}
+.rs-source .rs-date { flex-shrink: 0; font-size: 12px; color: var(--ink-3); }
+.rs-source.flash { animation: rsFlash 1.4s ease-out; }
+@keyframes rsFlash {
+  0%, 25% { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+  100%    { border-color: var(--line); box-shadow: 0 0 0 0 transparent; }
+}
+
+/* saved reports library */
+.rs-saved { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.rs-saved-list { display: flex; flex-direction: column; gap: 10px; }
+.rs-saved-card {
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 14px 14px 14px 16px; background: var(--paper);
+  text-align: left; width: 100%;
+  transition: transform .15s;
+}
+.rs-saved-card:active { transform: scale(0.985); }
+.rs-saved-main { flex: 1; min-width: 0; }
+.rs-saved-main h4 {
+  font-family: var(--serif); font-size: 17px; font-weight: 500;
+  color: var(--ink); letter-spacing: -0.01em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rs-badges { display: flex; align-items: center; gap: 7px; margin-top: 7px; flex-wrap: wrap; }
+.rs-badge {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 999px; padding: 3px 8px;
+}
+.rs-badge.mode { background: var(--clay-soft); color: var(--clay); }
+.rs-badge.fmt { background: var(--teal-soft); color: var(--teal); }
+.rs-saved-card .rs-date { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+.rs-del {
+  flex-shrink: 0; color: var(--ink-3); display: flex; padding: 4px;
+}
+.rs-del:active { transform: scale(0.9); }
+
 /* --- Saved ----------------------------------------------------------------------- */
 .saved-empty {
   padding: 70px 40px;
@@ -713,13 +850,14 @@ button:active .pressable, .pressable:active { transform: scale(0.92); }
 }
 .tab-btn {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 4px 14px;
+  padding: 4px 8px;        /* tightened so all six tabs fit on narrow phones */
   color: var(--ink-3);
   transition: color .2s;
+  min-width: 0;
 }
 .tab-btn.on { color: var(--clay); }
 .tab-btn span {
-  font-size: 10.5px; font-weight: 500; letter-spacing: 0.01em;
+  font-size: 10px; font-weight: 500; letter-spacing: 0.005em;
 }
 .tab-btn.on span { font-weight: 700; }
 

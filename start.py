@@ -26,7 +26,7 @@ import urllib.request
 import venv
 import webbrowser
 import xml.etree.ElementTree as ET
-from datetime import timezone
+from datetime import datetime, timezone
 
 # Windows consoles often default to cp1252; keep output safe everywhere,
 # and line-buffered so progress shows promptly even when piped.
@@ -162,6 +162,7 @@ def free_port(start=8000):
 
 NCBI_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 GOOGLE_NEWS_RSS = "https://news.google.com/rss/search"
+FEDERAL_REGISTER_API = "https://www.federalregister.gov/api/v1/documents.json"
 GEMINI_URL = ("https://generativelanguage.googleapis.com/v1beta/models/"
               "gemini-2.5-flash:generateContent")
 
@@ -169,6 +170,43 @@ OVERVIEW_PROMPT = (
     "Here are news search results for the query \"{query}\". Write a 2-3 "
     "sentence overview, in plain text with no preamble, summarizing what "
     "these results collectively say about the topic:\n\n{items}")
+
+# Credible RSS feeds mirrored from config/config.yaml. The Research proxy runs
+# on the stdlib system Python (can't import yaml), so the curated feeds are
+# listed here directly. CMS is named in the spec; the rest add policy/research
+# depth. read_rss() keyword-filters each feed by the query.
+RESEARCH_RSS_SOURCES = [
+    ("CMS Newsroom", "https://www.cms.gov/newsroom/rss-feeds"),
+    ("KFF", "https://www.kff.org/feed/"),
+    ("Health Affairs", "https://www.healthaffairs.org/action/showFeed?type=etoc&feed=rss&jc=hlthaff"),
+    ("GAO Reports", "https://www.gao.gov/rss/reports.xml"),
+    ("MedPAC", "https://www.medpac.gov/feed/"),
+]
+
+RESEARCH_FORMAT_INSTRUCTIONS = {
+    "report": ("Write a structured research report with short section headings "
+               "(each heading on its own line) followed by paragraphs."),
+    "summary": ("Write a concise executive summary: a short opening paragraph "
+                "then 4-6 bullet points (each bullet on its own line starting "
+                "with '- ')."),
+    "conversational": ("Write in a warm, conversational tone, as if briefing a "
+                       "colleague in plain language. Use flowing paragraphs."),
+}
+
+RESEARCH_PROMPT = (
+    "You are a healthcare research analyst. Using ONLY the numbered sources "
+    "below, write a {format_name} about: \"{query}\".\n\n"
+    "{format_instruction}\n\n"
+    "Cite sources inline with bracketed numbers matching the list, e.g. [1] or "
+    "[2][3], placed right after the claim they support. Base every claim on the "
+    "sources; do not invent facts or sources. Do not include a separate "
+    "reference list (the app shows one). Begin directly with the content, no "
+    "preamble.\n\nSOURCES:\n{sources}")
+
+# In-memory cache of fetched+enriched sources, keyed by (query, mode), so
+# switching report format re-synthesizes without re-fetching any source.
+_RESEARCH_CACHE = {}
+_RESEARCH_CACHE_MAX = 8
 
 
 def _http_get(url, timeout=12):
@@ -282,6 +320,168 @@ def search_google_news(query):
     return results
 
 
+def search_federal_register(query):
+    """Federal Register public JSON API — rules/notices matching the query.
+    Keyless; same API the pipeline uses."""
+    params = urllib.parse.urlencode({
+        "per_page": 10,
+        "order": "newest",
+        "conditions[term]": query,
+        "fields[]": ["title", "abstract", "html_url", "publication_date",
+                     "type", "agencies"],
+    }, doseq=True)
+    data = json.loads(_http_get(f"{FEDERAL_REGISTER_API}?{params}"))
+    results = []
+    for doc in data.get("results", []):
+        title = _strip_tags(doc.get("title"))
+        url = (doc.get("html_url") or "").strip()
+        if not title or not url:
+            continue
+        pub = doc.get("publication_date") or ""
+        results.append({
+            "title": title,
+            "url": url,
+            "source": "Federal Register",
+            "snippet": _strip_tags(doc.get("abstract"))[:300],
+            "published": f"{pub}T00:00:00+00:00" if pub else None,
+        })
+    return results
+
+
+def _rss_items(root):
+    """Yield (title, link, description, pubDate) from RSS or Atom XML."""
+    for item in root.iter("item"):                       # RSS 2.0
+        yield (item.findtext("title"), item.findtext("link"),
+               item.findtext("description"), item.findtext("pubDate"))
+    ns = "{http://www.w3.org/2005/Atom}"
+    for entry in root.iter(f"{ns}entry"):                # Atom
+        link_el = entry.find(f"{ns}link")
+        link = link_el.get("href") if link_el is not None else None
+        yield (entry.findtext(f"{ns}title"), link,
+               entry.findtext(f"{ns}summary"), entry.findtext(f"{ns}updated"))
+
+
+def read_rss(url, name, query, limit=10):
+    """Generic RSS/Atom reader, keyword-filtered by the query terms (any whole
+    word match in title or description). Keyless; pure stdlib."""
+    terms = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 2]
+    root = ET.fromstring(_http_get(url))
+    results = []
+    for title, link, desc, pubdate in _rss_items(root):
+        title = _strip_tags(title)
+        link = (link or "").strip()
+        if not title or not link:
+            continue
+        snippet = _strip_tags(desc)
+        hay = f"{title} {snippet}".lower()
+        if terms and not any(t in hay for t in terms):
+            continue
+        published = None
+        try:
+            published = email.utils.parsedate_to_datetime(
+                pubdate).astimezone(timezone.utc).isoformat()
+        except (TypeError, ValueError):
+            pass
+        results.append({
+            "title": title,
+            "url": link,
+            "source": name,
+            "snippet": snippet[:300],
+            "published": published,
+        })
+        if len(results) >= limit:
+            break
+    return results
+
+
+def gather_research_sources(query, per_source):
+    """Fetch every research source in parallel, dedupe by URL, sort newest
+    first, and assign 1-based citation ids."""
+    tasks = [
+        (lambda q: search_pubmed(q), "PubMed"),
+        (lambda q: search_google_news(q), "Google News"),
+        (lambda q: search_federal_register(q), "Federal Register"),
+    ]
+    tasks += [((lambda u, n: (lambda q: read_rss(u, n, q)))(url, name), name)
+              for name, url in RESEARCH_RSS_SOURCES]
+
+    results, errors = [], []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+        futures = {pool.submit(fn, query): name for fn, name in tasks}
+        for fut in concurrent.futures.as_completed(futures):
+            name = futures[fut]
+            try:
+                results.extend(fut.result(timeout=20)[:per_source])
+            except Exception as exc:
+                errors.append(f"{name}: {exc}")
+    if errors:
+        print(f"  research warnings: {'; '.join(errors)}")
+
+    seen, deduped = set(), []
+    for r in results:
+        if r["url"] in seen:
+            continue
+        seen.add(r["url"])
+        deduped.append(r)
+    deduped.sort(key=lambda r: r.get("published") or "", reverse=True)
+    for i, r in enumerate(deduped, 1):
+        r["id"] = i
+    return deduped, errors
+
+
+def enrich_full_text(sources):
+    """Deep mode: fetch each source's full article text via the venv's
+    trafilatura (pipeline/extract.py). Falls back to a stdlib tag-strip per URL
+    if the subprocess is unavailable. Mutates sources in place, adding 'text'."""
+    urls = [s["url"] for s in sources]
+    texts = {}
+    try:
+        proc = subprocess.run(
+            [str(VENV_PY), "-m", "pipeline.extract"],
+            input=json.dumps({"urls": urls}), capture_output=True,
+            text=True, cwd=ROOT, timeout=90)
+        if proc.returncode == 0 and proc.stdout.strip():
+            texts = json.loads(proc.stdout)
+    except (subprocess.SubprocessError, json.JSONDecodeError, OSError) as exc:
+        print(f"  research full-text extract failed ({exc}); using stdlib fallback")
+
+    for s in sources:
+        text = texts.get(s["url"], "")
+        if not text:                       # stdlib fallback
+            try:
+                text = _strip_tags(_http_get(s["url"], timeout=10).decode(
+                    "utf-8", "replace"))[:4000]
+            except Exception:
+                text = s.get("snippet", "")
+        s["text"] = text
+
+
+def synthesize_report(query, fmt, sources):
+    """Call Gemini to write the report citing the numbered sources inline."""
+    key = env_value("GEMINI_API_KEY")
+    if not key:
+        return None
+    fmt = fmt if fmt in RESEARCH_FORMAT_INSTRUCTIONS else "report"
+    format_name = {"report": "research report", "summary": "executive summary",
+                   "conversational": "conversational briefing"}[fmt]
+    block = "\n".join(
+        f"[{s['id']}] {s['source']}: {s['title']}\n{(s.get('text') or s.get('snippet') or '')[:1500]}"
+        for s in sources)
+    prompt = RESEARCH_PROMPT.format(
+        format_name=format_name, query=query,
+        format_instruction=RESEARCH_FORMAT_INSTRUCTIONS[fmt], sources=block)
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 4000,
+                             "thinkingConfig": {"thinkingBudget": 0}},
+    }).encode("utf-8")
+    req = urllib.request.Request(GEMINI_URL, data=payload, headers={
+        "x-goog-api-key": key, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        data = json.loads(resp.read())
+    return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+
+
 class RangeRequestHandler(SimpleHTTPRequestHandler):
     """SimpleHTTPRequestHandler plus HTTP Range support — Safari refuses to
     seek (or sometimes play) audio from servers that ignore Range headers.
@@ -293,6 +493,24 @@ class RangeRequestHandler(SimpleHTTPRequestHandler):
 
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
                       ".webmanifest": "application/manifest+json"}
+
+    # Browsers heuristically cache files served without Cache-Control (Python's
+    # http.server sends none), which makes edits to app.js/styles.css "stick"
+    # even after a reload. Default every response to no-cache (revalidate) so
+    # changes always show; handlers that set their own Cache-Control win.
+    def send_response(self, *args, **kwargs):
+        self._cc_sent = False
+        super().send_response(*args, **kwargs)
+
+    def send_header(self, keyword, value):
+        if keyword.lower() == "cache-control":
+            self._cc_sent = True
+        super().send_header(keyword, value)
+
+    def end_headers(self):
+        if not getattr(self, "_cc_sent", True):
+            super().send_header("Cache-Control", "no-cache")
+        super().end_headers()
 
     def _send_json(self, status, payload):
         body = json.dumps(payload).encode("utf-8")
@@ -374,9 +592,80 @@ class RangeRequestHandler(SimpleHTTPRequestHandler):
             return
         self._send_json(200, {"text": text})
 
+    def _api_research(self):
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(length) or b"{}")
+            query = str(body.get("query") or "").strip()[:200]
+            mode = "deep" if body.get("mode") == "deep" else "quick"
+            fmt = body.get("format") or "report"
+        except (ValueError, json.JSONDecodeError):
+            self._send_json(400, {"error": "bad_request"})
+            return
+        if not query:
+            self._send_json(400, {"error": "empty_query",
+                                  "message": "Enter a topic to research."})
+            return
+        if not env_value("GEMINI_API_KEY"):
+            self._send_json(503, {"error": "no_key",
+                                  "message": "Add GEMINI_API_KEY to .env and "
+                                             "restart to generate reports."})
+            return
+
+        scoped = query if "healthcare" in query.lower() else f"{query} healthcare"
+
+        # Reuse cached sources for this (query, mode) so a format switch only
+        # re-synthesizes — no source re-fetch.
+        cache_key = (scoped, mode)
+        sources = _RESEARCH_CACHE.get(cache_key)
+        if sources is None:
+            try:
+                sources, _ = gather_research_sources(
+                    scoped, per_source=10 if mode == "deep" else 5)
+            except Exception as exc:
+                print(f"  research fetch error: {exc}")
+                self._send_json(502, {"error": "upstream",
+                                      "message": "Couldn't reach the research "
+                                                 "sources — try again shortly."})
+                return
+            if not sources:
+                self._send_json(200, {"report": "", "format": fmt, "mode": mode,
+                                      "sources": [], "generated_at": None,
+                                      "error": "no_sources"})
+                return
+            if mode == "deep":
+                enrich_full_text(sources)
+            _RESEARCH_CACHE[cache_key] = sources
+            while len(_RESEARCH_CACHE) > _RESEARCH_CACHE_MAX:
+                _RESEARCH_CACHE.pop(next(iter(_RESEARCH_CACHE)))
+
+        try:
+            report = synthesize_report(query, fmt, sources)
+        except Exception as exc:
+            print(f"  research synthesis error: {exc}")
+            self._send_json(502, {"error": "synthesis",
+                                  "message": "The report couldn't be generated "
+                                             "right now — try again."})
+            return
+        if not report:
+            self._send_json(503, {"error": "unavailable",
+                                  "message": "Report generation is unavailable."})
+            return
+
+        public = [{"id": s["id"], "title": s["title"], "url": s["url"],
+                   "source": s["source"], "date": s.get("published"),
+                   "snippet": s.get("snippet", "")} for s in sources]
+        self._send_json(200, {
+            "report": report, "format": fmt, "mode": mode, "sources": public,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+        })
+
     def do_POST(self):
-        if urllib.parse.urlparse(self.path).path == "/api/overview":
+        path = urllib.parse.urlparse(self.path).path
+        if path == "/api/overview":
             self._api_overview()
+        elif path == "/api/research":
+            self._api_research()
         else:
             self.send_error(404)
 

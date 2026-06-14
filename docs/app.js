@@ -18,6 +18,8 @@ function icon(name, size = 24, stroke = 2) {
     bookmark: '<path d="M6 4h12v16l-6-4-6 4V4z"/>',
     bookmarkFill: '<path d="M6 4h12v16l-6-4-6 4V4z" fill="currentColor"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>',
+    document: '<path d="M7 3h7l5 5v13a0 0 0 01 0 0H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
+    trash: '<path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M6 7l1 13a1 1 0 001 1h8a1 1 0 001-1l1-13"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     share: '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 001 1h12a1 1 0 001-1v-7"/>',
     send: '<path d="M5 12l14-7-5 14-3-5-6-2z"/>',
@@ -122,6 +124,9 @@ const state = {
            timer: null, gen: 0, audio: null, manifest: null },
   search: "",
   webSearch: { query: "", status: "idle", results: [], overview: "", error: "", seq: 0 },
+  research: { query: "", mode: "quick", format: "report", status: "idle",
+              report: "", sources: [], generated_at: null, error: "", seq: 0 },
+  reports: JSON.parse(localStorage.getItem("vital-reports") || "[]"),
 };
 
 function persistSaved() {
@@ -141,6 +146,7 @@ const HEADERS = {
   discover: () => ({ kicker: "Explore", title: "Discover" }),
   pulse: () => ({ kicker: "Daily", title: "Pulse" }),
   search: () => ({ kicker: "Live web", title: "Search" }),
+  research: () => ({ kicker: "Synthesized", title: "Research" }),
   saved: () => ({ kicker: "Library", title: "Saved" }),
 };
 
@@ -149,6 +155,7 @@ const TABS = [
   { id: "discover", label: "Discover", icon: "compass" },
   { id: "pulse", label: "Pulse", icon: "pulse" },
   { id: "search", label: "Search", icon: "search" },
+  { id: "research", label: "Research", icon: "document" },
   { id: "saved", label: "Saved", icon: "bookmark" },
 ];
 
@@ -1104,6 +1111,384 @@ function searchScreen() {
   return screen;
 }
 
+/* ============================== Research =============================== */
+/* Enter a healthcare topic; the local /api/research proxy gathers credible
+   sources (PubMed, Google News, Federal Register, curated RSS) and Gemini
+   synthesizes a written, inline-cited report. Reports save to localStorage.
+   Mirrors the Search tab's status state machine + seq guard. */
+
+const RESEARCH_SUGGESTIONS = ["Medicare Advantage trends",
+                             "nurse burnout interventions", "AI in diagnostics"];
+const RESEARCH_FORMATS = [["report", "Report"], ["summary", "Summary"],
+                          ["conversational", "Conversational"]];
+const RESEARCH_PROGRESS = [
+  "Searching PubMed and the news…",
+  "Gathering credible sources…",
+  "Reading the evidence…",
+  "Synthesizing your report…",
+  "Adding citations…",
+];
+
+function persistReports() {
+  localStorage.setItem("vital-reports", JSON.stringify(state.reports));
+}
+
+async function runResearch() {
+  const r = state.research;
+  const query = r.query.trim();
+  if (!query || r.status === "loading") return;
+  r.status = "loading";
+  r.report = "";
+  r.sources = [];
+  r.error = "";
+  const seq = ++r.seq;
+  renderScreen(false);
+  startResearchProgress();
+
+  let payload;
+  try {
+    const resp = await fetch("api/research", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify({ query, mode: r.mode, format: r.format }),
+    });
+    payload = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(payload.message ||
+        "Research is unavailable right now — try again in a moment.");
+    }
+  } catch (err) {
+    if (seq !== r.seq) return;
+    stopResearchProgress();
+    r.status = "error";
+    r.error = err.message || "Couldn't generate the report.";
+    if (state.tab === "research") renderScreen(false);
+    return;
+  }
+  if (seq !== r.seq) return;
+  stopResearchProgress();
+
+  if (!payload.report || !(payload.sources || []).length) {
+    r.status = "empty";
+    if (state.tab === "research") renderScreen(false);
+    return;
+  }
+  r.report = payload.report;
+  r.sources = payload.sources;
+  r.generated_at = payload.generated_at;
+  r.status = "done";
+  if (state.tab === "research") renderScreen(false);
+}
+
+let _researchProgressTimer = null;
+function startResearchProgress() {
+  let i = 0;
+  _researchProgressTimer = setInterval(() => {
+    i = (i + 1) % RESEARCH_PROGRESS.length;
+    const node = document.querySelector(".rs-progress-msg");
+    if (node) node.textContent = RESEARCH_PROGRESS[i];
+  }, 2200);
+}
+function stopResearchProgress() {
+  clearInterval(_researchProgressTimer);
+  _researchProgressTimer = null;
+}
+
+/* Re-synthesize in a new format. The server reuses its cached sources for the
+   same (query, mode), so this doesn't re-fetch sources. */
+function switchResearchFormat(fmt) {
+  const r = state.research;
+  if (r.format === fmt) return;
+  r.format = fmt;
+  if (r.status === "done" || r.status === "loading") runResearch();
+  else renderScreen(false);
+}
+
+/* Render report text into DOM: blank-line-separated blocks become section
+   headers (short, no trailing period) or paragraphs; "- " lines become
+   bullets. [n] tokens become tappable citation chips. Never innerHTML. */
+function isHeaderLine(line) {
+  const t = line.replace(/^#{1,3}\s+/, "").replace(/\*/g, "").trim();
+  return /^#{1,3}\s+/.test(line) ||
+    (t.length > 0 && t.length <= 60 && !/[.?!:]$/.test(t) && !/\[\d+\]/.test(t));
+}
+
+function renderReportBody(text) {
+  const wrap = el("div", "rs-report");
+  for (const raw of text.split(/\n{2,}/)) {
+    let lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) continue;
+
+    /* a heading on its own line, even with only a single line break before the
+       body (Gemini isn't consistent about blank lines) */
+    if (lines.length > 1 && isHeaderLine(lines[0]) && !/^[-*•]\s+/.test(lines[0])) {
+      wrap.appendChild(el("h3", "rs-h",
+        lines[0].replace(/^#{1,3}\s+/, "").replace(/\*/g, "")));
+      lines = lines.slice(1);
+    }
+    renderReportLines(wrap, lines);
+  }
+  return wrap;
+}
+
+function renderReportLines(wrap, lines) {
+  if (!lines.length) return;
+  if (lines.every((l) => /^[-*•]\s+/.test(l))) {
+    const ul = el("div", "rs-bullets");
+    for (const line of lines) {
+      const item = el("div", "rs-bullet");
+      item.appendChild(el("span", "rs-dot"));
+      const span = el("span");
+      appendWithCitations(span, line.replace(/^[-*•]\s+/, ""));
+      item.appendChild(span);
+      ul.appendChild(item);
+    }
+    wrap.appendChild(ul);
+    return;
+  }
+  if (lines.length === 1 && isHeaderLine(lines[0])) {
+    wrap.appendChild(el("h3", "rs-h",
+      lines[0].replace(/^#{1,3}\s+/, "").replace(/\*/g, "")));
+    return;
+  }
+  const p = el("p", "rs-p");
+  appendWithCitations(p, lines.join(" ").replace(/\*\*/g, ""));
+  wrap.appendChild(p);
+}
+
+/* Split a run of text on [n] / [n][m] markers, appending text nodes and
+   tappable citation chips that jump to the matching source card. */
+function appendWithCitations(parent, text) {
+  const re = /\[(\d+)\]/g;
+  let last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+    const n = Number(m[1]);
+    const chip = el("button", "rs-cite", String(n));
+    chip.setAttribute("aria-label", `Jump to source ${n}`);
+    chip.addEventListener("click", () => jumpToSource(n));
+    parent.appendChild(chip);
+    last = re.lastIndex;
+  }
+  if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+}
+
+function jumpToSource(n) {
+  const card = document.querySelector(`.rs-source[data-id="${n}"]`);
+  if (!card) return;
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+
+function researchSourceCard(s) {
+  const card = el("a", "rs-source ws-card");
+  card.dataset.id = s.id;
+  card.href = s.url;
+  card.target = "_blank";
+  card.rel = "noopener";
+  const top = el("div", "ws-top");
+  const srcWrap = el("div", "rs-srcwrap");
+  srcWrap.appendChild(el("span", "rs-num", String(s.id)));
+  srcWrap.appendChild(el("span", "ws-src", s.source));
+  top.appendChild(srcWrap);
+  if (s.date) top.appendChild(el("span", "rs-date", relTime(s.date)));
+  card.appendChild(top);
+  card.appendChild(el("h3", "", s.title));
+  if (s.snippet) card.appendChild(el("p", "ws-snippet", s.snippet));
+  return card;
+}
+
+function saveCurrentReport() {
+  const r = state.research;
+  if (r.status !== "done" || !r.report) return;
+  const entry = {
+    id: Date.now(),
+    topic: r.query.trim(),
+    format: r.format,
+    mode: r.mode,
+    report: r.report,
+    sources: r.sources,
+    generated_at: r.generated_at,
+  };
+  state.reports.unshift(entry);
+  persistReports();
+  renderScreen(false);
+}
+
+function openSavedReport(entry) {
+  const r = state.research;
+  r.query = entry.topic;
+  r.mode = entry.mode;
+  r.format = entry.format;
+  r.report = entry.report;
+  r.sources = entry.sources;
+  r.generated_at = entry.generated_at;
+  r.status = "done";
+  r.seq++;          // invalidate any in-flight request
+  renderScreen(true);
+  document.getElementById("scroll-area").scrollTop = 0;
+}
+
+function deleteSavedReport(id) {
+  state.reports = state.reports.filter((e) => e.id !== id);
+  persistReports();
+  renderScreen(false);
+}
+
+function researchScreen() {
+  const r = state.research;
+  const screen = el("div", "rs pad-x");
+
+  /* topic input */
+  const bar = el("div", "search-bar ws-bar");
+  bar.appendChild(icon("document", 18, 1.8));
+  const input = el("input");
+  input.placeholder = "Research any healthcare topic…";
+  input.value = r.query;
+  input.enterKeyHint = "go";
+  input.addEventListener("input", () => { r.query = input.value; });
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") runResearch(); });
+  bar.appendChild(input);
+  const go = el("button", "ws-go", "Generate");
+  go.addEventListener("click", () => { r.query = input.value; runResearch(); });
+  bar.appendChild(go);
+  screen.appendChild(bar);
+
+  /* controls: mode toggle + format selector */
+  const controls = el("div", "rs-controls");
+
+  const modeRow = el("div", "rs-seg");
+  for (const [val, label] of [["quick", "Quick"], ["deep", "Deep"]]) {
+    const b = el("button", "rs-seg-btn" + (r.mode === val ? " on" : ""), label);
+    b.addEventListener("click", () => {
+      if (r.mode === val) return;
+      r.mode = val;
+      renderScreen(false);          // mode change applies to the next run
+    });
+    modeRow.appendChild(b);
+  }
+  controls.appendChild(modeRow);
+
+  const fmtRow = el("div", "rs-formats no-sb");
+  for (const [val, label] of RESEARCH_FORMATS) {
+    const b = el("button", "chip" + (r.format === val ? " on" : ""), label);
+    b.addEventListener("click", () => switchResearchFormat(val));
+    fmtRow.appendChild(b);
+  }
+  controls.appendChild(fmtRow);
+  screen.appendChild(controls);
+
+  const body = el("div", "rs-body");
+  screen.appendChild(body);
+
+  if (r.status === "idle") {
+    body.appendChild(el("p", "ws-hint",
+      "Get a written, fully-sourced report synthesized from PubMed, the news, "
+      + "and federal sources."));
+    const sugg = el("div", "ws-suggest");
+    for (const s of RESEARCH_SUGGESTIONS) {
+      const chip = el("button", "chip", s);
+      chip.addEventListener("click", () => { r.query = s; runResearch(); });
+      sugg.appendChild(chip);
+    }
+    body.appendChild(sugg);
+    appendSavedReports(screen);
+
+  } else if (r.status === "loading") {
+    const load = el("div", "rs-loading");
+    const spark = el("span", "rs-spark");
+    spark.appendChild(sparkle(22));
+    load.appendChild(spark);
+    load.appendChild(el("div", "rs-progress-msg", RESEARCH_PROGRESS[0]));
+    body.appendChild(load);
+    const skel = el("div", "ws-skel");
+    skel.appendChild(el("div", "l w40"));
+    skel.appendChild(el("div", "l w90"));
+    skel.appendChild(el("div", "l w75"));
+    skel.appendChild(el("div", "l w90"));
+    body.appendChild(skel);
+
+  } else if (r.status === "error") {
+    const err = el("div", "ws-state");
+    err.appendChild(el("h3", "", "Research hit a snag"));
+    err.appendChild(el("p", "", r.error));
+    body.appendChild(err);
+    appendSavedReports(screen);
+
+  } else if (r.status === "empty") {
+    const none = el("div", "ws-state");
+    none.appendChild(el("h3", "", "No sources found"));
+    none.appendChild(el("p", "",
+      `Couldn't find enough on “${r.query}”. Try a broader topic.`));
+    body.appendChild(none);
+    appendSavedReports(screen);
+
+  } else {  /* done */
+    const head = el("div", "rs-report-head");
+    head.appendChild(aiBadge(`${r.mode === "deep" ? "Deep" : "Quick"} research`));
+    head.appendChild(el("h2", "rs-topic", r.query.trim()));
+    const meta = el("div", "rs-report-meta");
+    meta.appendChild(el("span", "", `${r.sources.length} sources`));
+    if (r.generated_at) {
+      meta.appendChild(el("span", "sep", "·"));
+      meta.appendChild(el("span", "", relTime(r.generated_at) + " ago"));
+    }
+    head.appendChild(meta);
+    body.appendChild(head);
+
+    body.appendChild(renderReportBody(r.report));
+
+    const saveBtn = el("button", "rs-save", "Save report");
+    saveBtn.addEventListener("click", saveCurrentReport);
+    body.appendChild(saveBtn);
+
+    const srcWrap = el("div", "rs-sources");
+    srcWrap.appendChild(sectionTitle("Cited", `Sources (${r.sources.length})`));
+    const list = el("div", "rs-source-list");
+    r.sources.forEach((s) => list.appendChild(researchSourceCard(s)));
+    srcWrap.appendChild(list);
+    body.appendChild(srcWrap);
+
+    appendSavedReports(screen);
+  }
+  return screen;
+}
+
+function appendSavedReports(screen) {
+  if (!state.reports.length) return;
+  const wrap = el("div", "rs-saved");
+  wrap.appendChild(sectionTitle("Library", "Saved reports"));
+  const list = el("div", "rs-saved-list");
+  for (const entry of state.reports) {
+    const card = el("button", "rs-saved-card");
+    const main = el("div", "rs-saved-main");
+    main.appendChild(el("h4", "", entry.topic));
+    const badges = el("div", "rs-badges");
+    badges.appendChild(el("span", "rs-badge mode", entry.mode));
+    badges.appendChild(el("span", "rs-badge fmt", entry.format));
+    if (entry.generated_at) badges.appendChild(el("span", "rs-date",
+      relTime(entry.generated_at) + " ago"));
+    main.appendChild(badges);
+    card.appendChild(main);
+    const del = el("span", "rs-del");
+    del.setAttribute("role", "button");
+    del.setAttribute("aria-label", "Delete report");
+    del.appendChild(icon("trash", 18, 1.8));
+    del.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteSavedReport(entry.id);
+    });
+    card.appendChild(del);
+    card.addEventListener("click", () => openSavedReport(entry));
+    list.appendChild(card);
+  }
+  wrap.appendChild(list);
+  screen.appendChild(wrap);
+}
+
 /* =============================== Reader ================================= */
 
 function openReader(article) {
@@ -1430,6 +1815,7 @@ function renderScreen(animate) {
     discover: discoverScreen,
     pulse: pulseScreen,
     search: searchScreen,
+    research: researchScreen,
     saved: savedScreen,
   }[state.tab];
   screen.replaceChildren(build());

@@ -1,7 +1,7 @@
 /* Service worker: cache-first for the app shell, network-first for the data
    so opening the app always tries to show this morning's batch. */
 
-const CACHE = "hcnews-v8";
+const CACHE = "hcnews-v10";
 const SHELL = [
   "./",
   "index.html",
@@ -67,18 +67,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // App shell: stale-while-revalidate — serve the cached copy instantly,
-  // but fetch the latest in the background so the next load is up to date.
+  // App shell: network-first so code/UI changes show on a single reload when
+  // online; fall back to the cached copy offline. (Stale-while-revalidate
+  // caused edits to need a second reload to appear.)
   event.respondWith(
-    caches.match(event.request).then((hit) => {
-      const refresh = fetch(event.request).then((resp) => {
+    fetch(event.request)
+      .then((resp) => {
         if (resp.ok) {
           const copy = resp.clone();
           caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         }
         return resp;
-      }).catch(() => hit);
-      return hit || refresh;
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });
